@@ -6,6 +6,8 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\EdukasiController;
 use App\Http\Controllers\JadwalTtdController;
 use App\Http\Controllers\ProfilController;
+use App\Http\Controllers\SchoolController;
+use App\Http\Controllers\StudentController;
 use App\Http\Controllers\VerificationController;
 use Illuminate\Support\Facades\Route;
 
@@ -55,6 +57,10 @@ Route::middleware('auth')->group(function () {
     Route::put('/profil/password', [ProfilController::class, 'updatePassword'])
         ->name('profil.password');
 
+    Route::post('/profil/sekolah', [ProfilController::class, 'joinSchool'])
+        ->middleware('throttle:10,1')
+        ->name('profil.school');
+
     // Verifikasi email
     Route::get('/email/verify', [VerificationController::class, 'notice'])
         ->name('verification.notice');
@@ -78,6 +84,7 @@ Route::middleware('auth')->group(function () {
 
             // Fitur jadwal remaja
             Route::get('/jadwal-ttd', [JadwalTtdController::class, 'remajaIndex'])
+                ->middleware('school.approved')
                 ->name('remaja.jadwal.index');
 
             // Fitur edukasi remaja
@@ -88,7 +95,7 @@ Route::middleware('auth')->group(function () {
                 ->name('remaja.edukasi.show');
 
             // Fitur bukti video/link remaja
-            Route::prefix('remaja')->name('remaja.')->group(function () {
+            Route::prefix('remaja')->name('remaja.')->middleware('school.approved')->group(function () {
 
                 Route::get('/bukti-video', [BuktiVideoController::class, 'index'])
                     ->name('bukti-video.index');
@@ -161,6 +168,31 @@ Route::middleware('auth')->group(function () {
 
                 Route::post('/bukti-video/{buktiVideo}/verifikasi', [BuktiVideoController::class, 'verify'])
                     ->name('bukti-video.verify');
+
+                // Sekolah & siswa
+                Route::get('/sekolah', [SchoolController::class, 'edit'])
+                    ->name('sekolah.edit');
+
+                Route::post('/sekolah', [SchoolController::class, 'store'])
+                    ->name('sekolah.store');
+
+                Route::put('/sekolah/{school}', [SchoolController::class, 'update'])
+                    ->name('sekolah.update');
+
+                Route::post('/sekolah/{school}/token', [SchoolController::class, 'regenerateToken'])
+                    ->name('sekolah.token');
+
+                Route::post('/sekolah/{school}/toggle', [SchoolController::class, 'toggleActive'])
+                    ->name('sekolah.toggle');
+
+                Route::get('/siswa', [StudentController::class, 'index'])
+                    ->name('siswa.index');
+
+                Route::post('/siswa/{student}/approve', [StudentController::class, 'approve'])
+                    ->name('siswa.approve');
+
+                Route::post('/siswa/{student}/reject', [StudentController::class, 'reject'])
+                    ->name('siswa.reject');
             });
         });
     });

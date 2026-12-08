@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\School;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -23,8 +24,8 @@ class AuthController extends Controller
             'name' => 'required|string|max:255',
             'email' => 'required|email|max:255|unique:users,email',
             'kelas' => 'required|string|max:50',
-            'sekolah' => 'required|string|max:255',
             'no_hp' => ['required', 'string', 'max:20', 'regex:/^[0-9+\-\s]{9,20}$/'],
+            'school_code' => 'nullable|string|max:20',
             'password' => [
                 'required',
                 'confirmed',
@@ -34,11 +35,28 @@ class AuthController extends Controller
             'no_hp.regex' => 'Nomor HP hanya boleh berisi angka, spasi, tanda +, atau -.',
         ]);
 
+        $school = null;
+
+        if (! empty($validated['school_code'])) {
+            $school = School::query()
+                ->where('kode_unik', strtoupper(trim($validated['school_code'])))
+                ->where('is_active', true)
+                ->first();
+
+            if (! $school) {
+                return back()
+                    ->withErrors(['school_code' => 'Kode sekolah tidak valid atau sudah tidak aktif.'])
+                    ->withInput();
+            }
+        }
+
         $user = User::create([
             'name' => $validated['name'],
             'email' => $validated['email'],
             'kelas' => $validated['kelas'],
-            'sekolah' => $validated['sekolah'],
+            'sekolah' => $school?->nama,
+            'school_id' => $school?->id,
+            'school_status' => $school ? 'menunggu' : 'belum_terhubung',
             'no_hp' => $validated['no_hp'],
             'password' => Hash::make($validated['password']),
         ]);

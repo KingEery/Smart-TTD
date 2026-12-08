@@ -17,16 +17,31 @@ class DashboardController extends Controller
      */
     public function admin()
     {
-        // Statistik keseluruhan.
-        $totalRemaja = User::where('role', 'remaja')->count();
+        $schoolId = Auth::user()->school_id;
 
-        $totalJadwal = JadwalTtd::count();
+        // Statistik keseluruhan, dibatasi ke sekolah petugas jika ada.
+        $totalRemaja = User::where('role', 'remaja')
+            ->when($schoolId, fn ($query) => $query->where('school_id', $schoolId))
+            ->count();
 
-        $totalKonsumsi = KonsumsiTtd::count();
+        $totalJadwal = JadwalTtd::query()
+            ->when($schoolId, fn ($query) => $query->where('school_id', $schoolId))
+            ->count();
+
+        $totalKonsumsi = KonsumsiTtd::query()
+            ->when($schoolId, fn ($query) => $query->whereHas(
+                'jadwal',
+                fn ($jadwal) => $jadwal->where('school_id', $schoolId)
+            ))
+            ->count();
 
         // Satu query agregat untuk status verifikasi (dipakai kartu statistik
         // sekaligus donut chart).
         $statusBuktiRaw = BuktiVideo::query()
+            ->when($schoolId, fn ($query) => $query->whereHas(
+                'user',
+                fn ($user) => $user->where('school_id', $schoolId)
+            ))
             ->selectRaw('status_verifikasi, COUNT(*) as jumlah')
             ->groupBy('status_verifikasi')
             ->get()
@@ -41,17 +56,17 @@ class DashboardController extends Controller
             [
                 'label' => 'Terverifikasi',
                 'jumlah' => $videoTerverifikasi,
-                'warna' => '#2F6B4F',
+                'warna' => '#2F7D5B',
             ],
             [
                 'label' => 'Menunggu Verifikasi',
                 'jumlah' => $menungguVerifikasi,
-                'warna' => '#A96A14',
+                'warna' => '#A9741C',
             ],
             [
                 'label' => 'Perlu Kirim Ulang',
                 'jumlah' => $perluUnggahUlang,
-                'warna' => '#A82A1E',
+                'warna' => '#B24A3F',
             ],
         ];
 
@@ -86,11 +101,13 @@ class DashboardController extends Controller
         $bulanAwal = now()->startOfMonth()->subMonths(5);
 
         $pendaftarPerBulan = User::where('role', 'remaja')
+            ->when($schoolId, fn ($query) => $query->where('school_id', $schoolId))
             ->where('created_at', '>=', $bulanAwal)
             ->pluck('created_at')
             ->countBy(fn ($tanggal) => $tanggal->format('Y-m'));
 
         $pesertaSebelumnya = User::where('role', 'remaja')
+            ->when($schoolId, fn ($query) => $query->where('school_id', $schoolId))
             ->where('created_at', '<', $bulanAwal)
             ->count();
 
@@ -121,6 +138,7 @@ class DashboardController extends Controller
         // Partisipasi per jadwal: peserta unik yang mengirim bukti pada tiap
         // jadwal terakhir, dibandingkan dengan total peserta terdaftar.
         $partisipasiJadwal = JadwalTtd::query()
+            ->when($schoolId, fn ($query) => $query->where('school_id', $schoolId))
             ->withCount([
                 'konsumsi as pengirim_bukti' => fn ($query) => $query->whereHas('buktiVideo'),
             ])
@@ -146,20 +164,30 @@ class DashboardController extends Controller
 
         // Jadwal mendatang.
         $jadwals = JadwalTtd::where('is_active', 1)
+            ->when($schoolId, fn ($query) => $query->where('school_id', $schoolId))
             ->whereDate('tanggal_jadwal', '>=', today())
             ->orderBy('tanggal_jadwal', 'asc')
             ->orderBy('jam_jadwal', 'asc')
             ->take(5)
             ->get();
 
-        // Video terbaru dari seluruh remaja.
+        // Video terbaru dari remaja di sekolah yang sama.
         $videos = BuktiVideo::with([
             'user',
             'konsumsi.jadwal',
         ])
+            ->when($schoolId, fn ($query) => $query->whereHas(
+                'user',
+                fn ($user) => $user->where('school_id', $schoolId)
+            ))
             ->latest()
             ->take(5)
             ->get();
+
+        $pendingStudents = User::where('role', 'remaja')
+            ->where('school_status', 'menunggu')
+            ->when($schoolId, fn ($query) => $query->where('school_id', $schoolId))
+            ->count();
 
         return view('admin.dashboard', compact(
             'totalRemaja',
@@ -174,7 +202,8 @@ class DashboardController extends Controller
             'statusBukti',
             'totalBukti',
             'donutGradient',
-            'partisipasiJadwal'
+            'partisipasiJadwal',
+            'pendingStudents'
         ));
     }
 
@@ -183,7 +212,20 @@ class DashboardController extends Controller
      */
     public function remaja()
     {
-        $userId = Auth::id();
+        $user = Auth::user();
+        $user->loadMissing('school');
+        $userId = $user->id;
+
+        $scopeJadwal = function ($query) use ($user) {
+            if (! $user->isSchoolApproved()) {
+                $query->whereRaw('1 = 0');
+            } elseif ($user->school_id) {
+                $query->where('school_id', $user->school_id);
+            } else {
+                // Siswa lama yang belum punya sekolah tetap melihat jadwal global lama.
+                $query->whereNull('school_id');
+            }
+        };
 
         // Statistik bukti milik remaja yang login.
         $menungguVerifikasi = BuktiVideo::where('user_id', $userId)
@@ -201,8 +243,12 @@ class DashboardController extends Controller
         // Jadwal terdekat yang jendelanya belum ditutup. Jika jadwal hari
         // ini sudah lewat, misi diarahkan ke jadwal berikutnya, sedangkan
         // jadwal yang terlewat tetap terlihat di kalender.
-        $jadwalTerdekat = JadwalTtd::where('is_active', 1)
-            ->whereDate('tanggal_jadwal', '>=', today())
+        $jadwalTerdekatQuery = JadwalTtd::where('is_active', 1)
+            ->whereDate('tanggal_jadwal', '>=', today());
+
+        $scopeJadwal($jadwalTerdekatQuery);
+
+        $jadwalTerdekat = $jadwalTerdekatQuery
             ->orderBy('tanggal_jadwal', 'asc')
             ->orderBy('jam_jadwal', 'asc')
             ->get()
@@ -220,8 +266,12 @@ class DashboardController extends Controller
         }
 
         // Kalender 12 minggu terakhir (termasuk jadwal hari ini).
-        $kalenderJadwals = JadwalTtd::where('is_active', 1)
-            ->whereDate('tanggal_jadwal', '<=', today())
+        $kalenderQuery = JadwalTtd::where('is_active', 1)
+            ->whereDate('tanggal_jadwal', '<=', today());
+
+        $scopeJadwal($kalenderQuery);
+
+        $kalenderJadwals = $kalenderQuery
             ->orderByDesc('tanggal_jadwal')
             ->orderByDesc('jam_jadwal')
             ->take(12)

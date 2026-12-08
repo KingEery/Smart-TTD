@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Notifications\VerifyEmail;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
@@ -18,6 +19,8 @@ class User extends Authenticatable implements MustVerifyEmail
         'email',
         'kelas',
         'sekolah',
+        'school_id',
+        'school_status',
         'no_hp',
         'password',
     ];
@@ -39,8 +42,53 @@ class User extends Authenticatable implements MustVerifyEmail
     {
         return [
             'email_verified_at' => 'datetime',
+            'school_verified_at' => 'datetime',
             'password' => 'hashed',
         ];
+    }
+
+    public function school(): BelongsTo
+    {
+        return $this->belongsTo(School::class, 'school_id');
+    }
+
+    public function schoolVerifiedBy(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'school_verified_by');
+    }
+
+    public function hasSchool(): bool
+    {
+        return $this->school_id !== null;
+    }
+
+    public function isSchoolApproved(): bool
+    {
+        return $this->school_status === 'disetujui';
+    }
+
+    public function isSchoolPending(): bool
+    {
+        return $this->school_status === 'menunggu';
+    }
+
+    public function isSchoolRejected(): bool
+    {
+        return $this->school_status === 'ditolak';
+    }
+
+    public function schoolStatusLabel(): string
+    {
+        if (! $this->hasSchool()) {
+            return 'Belum terhubung ke sekolah';
+        }
+
+        return match ($this->school_status) {
+            'menunggu' => 'Menunggu verifikasi petugas',
+            'disetujui' => 'Terverifikasi',
+            'ditolak' => 'Ditolak',
+            default => 'Belum terhubung ke sekolah',
+        };
     }
 
     public function konsumsi(): HasMany

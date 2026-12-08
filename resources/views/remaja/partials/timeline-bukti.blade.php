@@ -1,7 +1,7 @@
 @if($videos->isEmpty())
-    <div style="text-align:center; padding:36px 16px; color:#746A5E;">
+    <div style="text-align:center; padding:36px 16px; color:#6C8078;">
         
-        <h3 style="font-size:16px; font-weight:700; color:#1A1512; margin-bottom:4px;">Belum ada bukti yang dikirim</h3>
+        <h3 style="font-size:16px; font-weight:700; color:#12211C; margin-bottom:4px;">Belum ada bukti yang dikirim</h3>
         <p style="font-size:13px; max-width:420px; margin:0 auto 16px;">
             Dokumentasikan kegiatan minum TTD kamu, unggah ke Google Drive, lalu kirim tautannya untuk diverifikasi petugas.
         </p>
@@ -63,7 +63,7 @@
                                 href="{{ $video->drive_url ?? $video->link_drive }}"
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                style="color:#2C5D7C; font-weight:600; text-decoration:none; word-break:break-all;"
+                                style="color:#356A93; font-weight:600; text-decoration:none; word-break:break-all;"
                             >
                                 Buka tautan Google Drive &rarr;
                             </a>

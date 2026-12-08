@@ -26,7 +26,14 @@ class BuktiVideoController extends Controller
      */
     public function create()
     {
+        $user = Auth::user();
+
         $jadwals = JadwalTtd::where('is_active', 1)
+            ->when(
+                $user->school_id,
+                fn ($query) => $query->where('school_id', $user->school_id),
+                fn ($query) => $query->whereNull('school_id')
+            )
             ->whereDate('tanggal_jadwal', '>=', today())
             ->orderBy('tanggal_jadwal', 'asc')
             ->orderBy('jam_jadwal', 'asc')
@@ -84,8 +91,17 @@ class BuktiVideoController extends Controller
                 ->with('error', 'Tautan Google Drive tidak valid. Gunakan tautan file, bukan tautan folder.');
         }
 
-        // Mengambil jadwal yang dipilih.
-        $jadwal = JadwalTtd::findOrFail($validated['jadwal_ttd_id']);
+        // Mengambil jadwal yang dipilih dan memastikan milik sekolah siswa.
+        $user = Auth::user();
+
+        $jadwal = JadwalTtd::query()
+            ->whereKey($validated['jadwal_ttd_id'])
+            ->when(
+                $user->school_id,
+                fn ($query) => $query->where('school_id', $user->school_id),
+                fn ($query) => $query->whereNull('school_id')
+            )
+            ->firstOrFail();
 
         // Memastikan jadwal masih aktif.
         if (!$jadwal->is_active) {
@@ -162,7 +178,16 @@ class BuktiVideoController extends Controller
                 );
         }
 
-        $petugas = User::where('role', 'petugas')->get();
+        $petugas = User::where('role', 'petugas')
+            ->when(
+                $bukti->user?->school_id,
+                fn ($query) => $query->where(function ($sub) use ($bukti) {
+                    $sub->where('school_id', $bukti->user->school_id)
+                        ->orWhereNull('school_id');
+                }),
+                fn ($query) => $query->whereNull('school_id')
+            )
+            ->get();
 
         if ($petugas->isNotEmpty()) {
             Notification::send($petugas, new BuktiVideoDiterima($bukti));
@@ -204,7 +229,16 @@ class BuktiVideoController extends Controller
         $pesanJadwal = null;
 
         if (! empty($validated['jadwal_ttd_id'])) {
-            $jadwal = JadwalTtd::find($validated['jadwal_ttd_id']);
+            $user = Auth::user();
+
+            $jadwal = JadwalTtd::query()
+                ->whereKey($validated['jadwal_ttd_id'])
+                ->when(
+                    $user->school_id,
+                    fn ($query) => $query->where('school_id', $user->school_id),
+                    fn ($query) => $query->whereNull('school_id')
+                )
+                ->first();
 
             if ($jadwal) {
                 $buktiTerakhir = BuktiVideo::where('user_id', Auth::id())
@@ -258,6 +292,7 @@ class BuktiVideoController extends Controller
      */
     public function adminIndex(Request $request)
     {
+        $schoolId = Auth::user()->school_id;
         $status = $request->string('status')->toString();
         $search = trim($request->string('q')->toString());
         $statusValid = ['menunggu_verifikasi', 'terverifikasi', 'perlu_unggahan_ulang'];
@@ -271,6 +306,10 @@ class BuktiVideoController extends Controller
             'konsumsi.jadwal',
             'verifikasi.petugas'
         ])
+            ->when($schoolId, fn ($query) => $query->whereHas(
+                'user',
+                fn ($user) => $user->where('school_id', $schoolId)
+            ))
             ->when($status !== '', fn ($query) => $query->where('status_verifikasi', $status))
             ->when($search !== '', function ($query) use ($search) {
                 $query->whereHas('user', function ($user) use ($search) {
@@ -296,6 +335,8 @@ class BuktiVideoController extends Controller
      */
     public function stream(Request $request, BuktiVideo $buktiVideo)
     {
+        $this->authorizeBukti($buktiVideo);
+
         // Jika memiliki link Google Drive, alihkan hanya ke host Google yang diizinkan.
         if (!empty($buktiVideo->link_drive)) {
             $url = $buktiVideo->drive_url;
@@ -341,6 +382,8 @@ class BuktiVideoController extends Controller
      */
     public function verify(Request $request, BuktiVideo $buktiVideo)
     {
+        $this->authorizeBukti($buktiVideo);
+
         $validated = $request->validate([
             'hasil' => 'required|in:terverifikasi,perlu_unggahan_ulang',
             'catatan_verifikasi' => 'nullable|string|max:1000|required_if:hasil,perlu_unggahan_ulang',
@@ -403,5 +446,15 @@ class BuktiVideoController extends Controller
                 'success',
                 'Verifikasi berhasil disimpan dan status konsumsi TTD telah diperbarui.'
             );
+    }
+
+    private function authorizeBukti(BuktiVideo $buktiVideo): void
+    {
+        $schoolId = Auth::user()->school_id;
+
+        abort_if(
+            $schoolId && $buktiVideo->user?->school_id !== $schoolId,
+            403
+        );
     }
 }

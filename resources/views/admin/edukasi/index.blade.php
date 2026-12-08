@@ -67,18 +67,25 @@
                     @forelse($materis as $materi)
                         <tr>
                             <td>
-                                <span class="badge" style="background:#EDE3D3; color:#3A322B; font-weight:700;">
+                                <span class="badge" style="background:#EAF3EF; color:#40544B; font-weight:700;">
                                     #{{ $materi->urutan }}
                                 </span>
                             </td>
                             <td>
-                                <strong>{{ $materi->judul }}</strong>
-                                <div style="font-size:12px; color:#746A5E; margin-top:2px;">
-                                    {{ Str::limit($materi->ringkasan, 75) }}
+                                <div style="display:flex; align-items:center; gap:12px;">
+                                    @if($materi->gambar_url)
+                                        <img src="{{ $materi->gambar_url }}" alt="" style="width:52px; height:52px; object-fit:cover; border-radius:12px; border:1px solid var(--line); flex-shrink:0;">
+                                    @endif
+                                    <div>
+                                        <strong>{{ $materi->judul }}</strong>
+                                        <div style="font-size:12px; color:#6C8078; margin-top:2px;">
+                                            {{ Str::limit($materi->ringkasan, 75) }}
+                                        </div>
+                                    </div>
                                 </div>
                             </td>
                             <td>
-                                <span class="badge" style="background:#F7EFE4; color:#8F1D16; text-transform:capitalize;">
+                                <span class="badge" style="background:#EEF8F3; color:#145845; text-transform:capitalize;">
                                     {{ str_replace('_', ' ', $materi->kategori) }}
                                 </span>
                             </td>
@@ -109,7 +116,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="5" style="text-align:center; padding:36px; color:#746A5E;">
+                            <td colspan="5" style="text-align:center; padding:36px; color:#6C8078;">
                                 
                                 <strong>Belum ada materi edukasi yang dibuat.</strong>
                             </td>

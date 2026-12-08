@@ -74,28 +74,28 @@
         </h2>
 
         @forelse($videos as $video)
-            <div class="reminder-card" style="margin-bottom:24px; padding:24px; border: 1.5px solid var(--border-card);">
+            <div class="reminder-card" style="margin-bottom:24px; padding:24px; border: 1px solid var(--border-card);">
                 <!-- Participant Info Header -->
-                <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:16px; margin-bottom:16px; padding-bottom:14px; border-bottom:1px solid #F2DCD3;">
+                <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:16px; margin-bottom:16px; padding-bottom:14px; border-bottom:1px solid #D9EFE6;">
                     <div>
                         <h3 style="font-size:18px; font-weight:800; color:var(--wine); margin-bottom:4px;">
                             {{ $video->user->name }}
                         </h3>
-                        <p style="font-size:13px; color:#746A5E;">
+                        <p style="font-size:13px; color:#6C8078;">
                             Email: <strong>{{ $video->user->email }}</strong> &bull; 
                             Jadwal TTD: <strong>{{ $video->konsumsi?->jadwal?->tanggal_jadwal?->translatedFormat('l, d F Y') ?? '-' }}</strong>
                         </p>
                         @if($video->user->kelas || $video->user->sekolah)
-                            <p style="font-size:12px; color:#8A7F72; margin-top:2px;">
+                            <p style="font-size:12px; color:#8A9A93; margin-top:2px;">
                                 {{ collect([$video->user->kelas, $video->user->sekolah])->filter()->join(' • ') }}
                             </p>
                         @endif
-                        <p style="font-size:12px; color:#8A7F72; margin-top:2px;">
+                        <p style="font-size:12px; color:#8A9A93; margin-top:2px;">
                             Dikirim pada: {{ $video->created_at->translatedFormat('d F Y, H:i') }} WIB
                             @if($video->link_drive)
-                                &bull; <span class="badge" style="background:#DCE7EC; color:#2C5D7C; border:1px solid #DCE7EC; font-size:11px; padding:2px 8px;">Google Drive</span>
+                                &bull; <span class="badge" style="background:#E1EEF6; color:#356A93; border:1px solid #E1EEF6; font-size:11px; padding:2px 8px;">Google Drive</span>
                             @elseif($video->file_path)
-                                &bull; <span class="badge" style="background:#EDE3D3; color:#3A322B; font-size:11px; padding:2px 8px;">File Upload</span>
+                                &bull; <span class="badge" style="background:#EAF3EF; color:#40544B; font-size:11px; padding:2px 8px;">File Upload</span>
                             @endif
                         </p>
                     </div>
@@ -124,14 +124,14 @@
                 <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(320px, 1fr)); gap:22px; align-items:start;">
                     <!-- Left: Google Drive Link & Preview Area -->
                     <div>
-                        <h4 style="font-size:14px; font-weight:700; color:#3A322B; margin-bottom:10px; display:flex; align-items:center; gap:6px;">
+                        <h4 style="font-size:14px; font-weight:700; color:#40544B; margin-bottom:10px; display:flex; align-items:center; gap:6px;">
                             <span>Bukti rekaman Google Drive:</span>
                         </h4>
 
                         @if($video->link_drive)
                             <!-- Google Drive Embed Preview if supported -->
                             @if($video->drive_embed_url)
-                                <div style="border-radius:14px; overflow:hidden; border:1px solid #E7C9BC; background:#000; box-shadow:0 4px 12px rgba(0,0,0,0.08); margin-bottom:12px;">
+                                <div style="border-radius:14px; overflow:hidden; border:1px solid #DDE8E2; background:#000; box-shadow:0 4px 12px rgba(0,0,0,0.08); margin-bottom:12px;">
                                     <iframe
                                         src="{{ $video->drive_embed_url }}"
                                         width="100%"
@@ -143,12 +143,12 @@
                             @endif
 
                             <!-- Direct Link Card -->
-                            <div style="background:#F4EDE1; border:1px solid #E7C9BC; border-radius:12px; padding:14px; margin-bottom:12px;">
-                                <div style="font-size:12px; font-weight:700; color:#6E1A16; margin-bottom:4px;">
+                            <div style="background:#F4F8F6; border:1px solid #DDE8E2; border-radius:12px; padding:14px; margin-bottom:12px;">
+                                <div style="font-size:12px; font-weight:700; color:#145845; margin-bottom:4px;">
                                     Tautan Google Drive:
                                 </div>
-                                <div style="font-size:13px; word-break:break-all; color:#1A1512; margin-bottom:10px; background:white; padding:8px 12px; border-radius:8px; border:1px solid #EADFD1;">
-                                    <a href="{{ $video->drive_url ?? $video->link_drive }}" target="_blank" rel="noopener noreferrer" style="color:#2C5D7C; text-decoration:none; font-weight:600;">
+                                <div style="font-size:13px; word-break:break-all; color:#12211C; margin-bottom:10px; background:white; padding:8px 12px; border-radius:8px; border:1px solid #E3EEE9;">
+                                    <a href="{{ $video->drive_url ?? $video->link_drive }}" target="_blank" rel="noopener noreferrer" style="color:#356A93; text-decoration:none; font-weight:600;">
                                         {{ $video->drive_url ?? $video->link_drive }}
                                     </a>
                                 </div>
@@ -183,13 +183,13 @@
                                 </a>
                             </div>
                         @else
-                            <div style="padding:16px; background:#F7E9E1; border:1px solid #F2DCD3; border-radius:10px; color:#A82A1E; font-size:13px;">
+                            <div style="padding:16px; background:#F8E7E2; border:1px solid #D9EFE6; border-radius:10px; color:#B24A3F; font-size:13px;">
                                 Link atau file video tidak tersedia.
                             </div>
                         @endif
 
                         @if($video->catatan)
-                            <div style="background:#F4EDE1; border:1px solid #E7C9BC; border-radius:10px; padding:12px; font-size:13px; color:#3A322B;">
+                            <div style="background:#F4F8F6; border:1px solid #DDE8E2; border-radius:10px; padding:12px; font-size:13px; color:#40544B;">
                                 <strong>Catatan dari Remaja:</strong>
                                 <p style="margin-top:2px; font-style:italic;">"{{ $video->catatan }}"</p>
                             </div>
@@ -197,7 +197,7 @@
                     </div>
 
                     <!-- Right: Verification Action Form -->
-                    <div style="background:#F7EFE4; border:1px solid #E7C9BC; border-radius:14px; padding:20px;">
+                    <div style="background:#EEF8F3; border:1px solid #DDE8E2; border-radius:14px; padding:20px;">
                         <h4 style="font-size:15px; font-weight:800; color:var(--wine); margin-bottom:12px; display:flex; align-items:center; gap:6px;">
                             <span>Hasil pemeriksaan petugas</span>
                         </h4>
@@ -206,7 +206,7 @@
                             @csrf
 
                             <div class="form-group">
-                                <label for="hasil_{{ $video->id }}">Keputusan Verifikasi <span style="color:#B3261E;">*</span></label>
+                                <label for="hasil_{{ $video->id }}">Keputusan Verifikasi <span style="color:#1F7A63;">*</span></label>
                                 <select name="hasil" id="hasil_{{ $video->id }}" required>
                                     <option value="terverifikasi" {{ $video->status_verifikasi === 'terverifikasi' ? 'selected' : '' }}>
                                          Sah & Terverifikasi (Link Dapat Dibuka & Video Benar)
@@ -234,7 +234,7 @@
                         </form>
 
                         @if($video->verifikasi?->petugas)
-                            <div style="margin-top:14px; padding-top:10px; border-top:1px dashed #E0CDBB; font-size:12px; color:#746A5E;">
+                            <div style="margin-top:14px; padding-top:10px; border-top:1px dashed #D6E4DE; font-size:12px; color:#6C8078;">
                                 Terakhir diverifikasi oleh: <strong>{{ $video->verifikasi->petugas->name }}</strong>
                                 ({{ $video->verifikasi->updated_at->diffForHumans() }})
                             </div>
@@ -243,13 +243,13 @@
                 </div>
             </div>
         @empty
-            <div style="text-align:center; padding:40px 16px; color:#746A5E;">
+            <div style="text-align:center; padding:40px 16px; color:#6C8078;">
                 
                 @if($search !== '' || $status !== '')
-                    <h3 style="font-size:17px; font-weight:700; color:#1A1512; margin-bottom:6px;">Tidak ada bukti yang cocok</h3>
+                    <h3 style="font-size:17px; font-weight:700; color:#12211C; margin-bottom:6px;">Tidak ada bukti yang cocok</h3>
                     <p style="font-size:14px;">Coba ubah kata kunci atau filter status verifikasi.</p>
                 @else
-                    <h3 style="font-size:17px; font-weight:700; color:#1A1512; margin-bottom:6px;">Semua Bukti Sudah Diperiksa</h3>
+                    <h3 style="font-size:17px; font-weight:700; color:#12211C; margin-bottom:6px;">Semua Bukti Sudah Diperiksa</h3>
                     <p style="font-size:14px;">Belum ada pengumpulan link video baru dari peserta untuk diverifikasi.</p>
                 @endif
             </div>

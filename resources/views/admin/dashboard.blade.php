@@ -6,7 +6,7 @@
 
     <!-- Admin Welcome Banner -->
     <div class="hero-banner">
-        <span class="kicker">Panel Petugas</span>
+        <span class="kicker">Panel Petugas{{ auth()->user()->school ? ' · '.auth()->user()->school->nama : ' · Semua sekolah' }}</span>
 
         <h1 class="hero-title">
             Selamat Datang, {{ Auth::user()->name }}!
@@ -57,6 +57,16 @@
             </a>
         </div>
     </div>
+
+    @if($pendingStudents > 0)
+        <div class="info-box info-box-warning" style="margin-bottom:24px;">
+            <div>
+                <strong>{{ $pendingStudents }} siswa menunggu verifikasi.</strong>
+                Setujui keanggotaan mereka agar fitur jadwal dan bukti aktif.
+                <a href="{{ route('admin.siswa.index', ['status' => 'menunggu']) }}" style="font-weight:700;">Buka daftar siswa &rarr;</a>
+            </div>
+        </div>
+    @endif
 
     <!-- Alur kerja petugas -->
     <div class="card">
@@ -140,7 +150,7 @@
                     <span>Menunggu Verifikasi</span>
                     
                 </div>
-                <div class="stat-value" style="color:#A96A14;">{{ $menungguVerifikasi }}</div>
+                <div class="stat-value" style="color:#A9741C;">{{ $menungguVerifikasi }}</div>
             </div>
 
             <div class="stat-card">
@@ -148,7 +158,7 @@
                     <span>Terverifikasi</span>
                     
                 </div>
-                <div class="stat-value" style="color:#2F6B4F;">{{ $videoTerverifikasi }}</div>
+                <div class="stat-value" style="color:#2F7D5B;">{{ $videoTerverifikasi }}</div>
             </div>
 
             <div class="stat-card">
@@ -156,7 +166,7 @@
                     <span>Perlu Kirim Ulang</span>
                     
                 </div>
-                <div class="stat-value" style="color:#A82A1E;">{{ $perluUnggahUlang }}</div>
+                <div class="stat-value" style="color:#B24A3F;">{{ $perluUnggahUlang }}</div>
             </div>
         </div>
     </div>
@@ -340,9 +350,9 @@
                 </table>
             </div>
         @else
-            <div style="text-align:center; padding:32px 16px; color:#746A5E;">
+            <div style="text-align:center; padding:32px 16px; color:#6C8078;">
                 
-                <h3 style="font-size:16px; font-weight:700; color:#1A1512; margin-bottom:4px;">Belum ada jadwal TTD mendatang</h3>
+                <h3 style="font-size:16px; font-weight:700; color:#12211C; margin-bottom:4px;">Belum ada jadwal TTD mendatang</h3>
                 <p style="font-size:13px; margin-bottom:14px;">Silakan buat jadwal baru agar remaja putri dapat mengunggah bukti konsumsi.</p>
                 <a href="{{ route('admin.jadwal.create') }}" class="btn btn-primary btn-sm">
                     Buat Jadwal Baru
@@ -384,9 +394,9 @@
                             <tr>
                                 <td>
                                     <strong>{{ $video->user->name ?? '-' }}</strong>
-                                    <div style="font-size:12px; color:#746A5E;">{{ $video->user->email ?? '-' }}</div>
+                                    <div style="font-size:12px; color:#6C8078;">{{ $video->user->email ?? '-' }}</div>
                                     @if($video->user?->kelas || $video->user?->sekolah)
-                                        <div style="font-size:12px; color:#8A7F72;">
+                                        <div style="font-size:12px; color:#8A9A93;">
                                             {{ collect([$video->user->kelas, $video->user->sekolah])->filter()->join(' • ') }}
                                         </div>
                                     @endif
@@ -399,11 +409,11 @@
                                 </td>
                                 <td>
                                     @if($video->link_drive)
-                                        <span class="badge" style="background:#DCE7EC; color:#2C5D7C; border:1px solid #DCE7EC; font-size:11px;">
+                                        <span class="badge" style="background:#E1EEF6; color:#356A93; border:1px solid #E1EEF6; font-size:11px;">
                                             Google Drive
                                         </span>
                                     @else
-                                        <span class="badge" style="background:#EDE3D3; color:#3A322B; font-size:11px;">
+                                        <span class="badge" style="background:#EAF3EF; color:#40544B; font-size:11px;">
                                             File Upload
                                         </span>
                                     @endif
@@ -428,9 +438,9 @@
                 </table>
             </div>
         @else
-            <div style="text-align:center; padding:32px 16px; color:#746A5E;">
+            <div style="text-align:center; padding:32px 16px; color:#6C8078;">
                 
-                <h3 style="font-size:16px; font-weight:700; color:#1A1512; margin-bottom:4px;">Belum ada kiriman bukti dari peserta</h3>
+                <h3 style="font-size:16px; font-weight:700; color:#12211C; margin-bottom:4px;">Belum ada kiriman bukti dari peserta</h3>
                 <p style="font-size:13px;">Tautan Google Drive yang dikirimkan remaja putri akan otomatis muncul di sini untuk diperiksa.</p>
             </div>
         @endif

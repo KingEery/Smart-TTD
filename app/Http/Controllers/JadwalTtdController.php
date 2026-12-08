@@ -13,7 +13,11 @@ class JadwalTtdController extends Controller
     // Menampilkan seluruh jadwal untuk admin
     public function index()
     {
-        $jadwals = JadwalTtd::orderByDesc('tanggal_jadwal')
+        $schoolId = Auth::user()->school_id;
+
+        $jadwals = JadwalTtd::query()
+            ->when($schoolId, fn ($query) => $query->where('school_id', $schoolId))
+            ->orderByDesc('tanggal_jadwal')
             ->orderBy('jam_jadwal')
             ->paginate(10);
 
@@ -40,6 +44,7 @@ class JadwalTtdController extends Controller
 
         $validated['is_active'] = $request->boolean('is_active');
         $validated['created_by'] = auth()->id();
+        $validated['school_id'] = auth()->user()->school_id;
 
         JadwalTtd::create($validated);
 
@@ -50,12 +55,16 @@ class JadwalTtdController extends Controller
     // Menampilkan form edit
     public function edit(JadwalTtd $jadwal)
     {
+        $this->authorizeJadwal($jadwal);
+
         return view('admin.jadwal.edit', compact('jadwal'));
     }
 
     // Memperbarui jadwal
     public function update(Request $request, JadwalTtd $jadwal)
     {
+        $this->authorizeJadwal($jadwal);
+
         $validated = $request->validate([
             'tanggal_jadwal' => 'required|date',
             'jam_jadwal' => 'required|date_format:H:i',
@@ -82,6 +91,8 @@ class JadwalTtdController extends Controller
     // Menghapus jadwal yang belum memiliki catatan konsumsi
     public function destroy(JadwalTtd $jadwal)
     {
+        $this->authorizeJadwal($jadwal);
+
         if ($jadwal->konsumsi()->exists()) {
             return back()->with(
                 'error',
@@ -98,7 +109,14 @@ class JadwalTtdController extends Controller
     // Menampilkan jadwal aktif untuk remaja
     public function remajaIndex()
     {
+        $user = Auth::user();
+
         $jadwals = JadwalTtd::where('is_active', true)
+            ->when(
+                $user->school_id,
+                fn ($query) => $query->where('school_id', $user->school_id),
+                fn ($query) => $query->whereNull('school_id')
+            )
             ->whereDate('tanggal_jadwal', '>=', today())
             ->orderBy('tanggal_jadwal')
             ->orderBy('jam_jadwal')
@@ -122,5 +140,12 @@ class JadwalTtdController extends Controller
         );
 
         return view('remaja.jadwal.index', compact('jadwals', 'siklusPerJadwal'));
+    }
+
+    private function authorizeJadwal(JadwalTtd $jadwal): void
+    {
+        $schoolId = Auth::user()->school_id;
+
+        abort_if($schoolId && $jadwal->school_id !== $schoolId, 403);
     }
 }

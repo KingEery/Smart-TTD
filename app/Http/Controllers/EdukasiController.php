@@ -4,8 +4,9 @@ namespace App\Http\Controllers;
 
 use App\Models\Edukasi;
 use Illuminate\Http\Request;
-use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 class EdukasiController extends Controller
 {
@@ -106,6 +107,7 @@ class EdukasiController extends Controller
             'kategori' => $validated['kategori'],
             'ringkasan' => $validated['ringkasan'] ?? null,
             'isi' => $validated['isi'],
+            'gambar' => $request->file('gambar')?->store('edukasi', 'public'),
             'urutan' => $validated['urutan'] ?? 0,
             'is_published' => $request->boolean('is_published'),
             'created_by' => Auth::id(),
@@ -145,6 +147,7 @@ class EdukasiController extends Controller
             'kategori' => $validated['kategori'],
             'ringkasan' => $validated['ringkasan'] ?? null,
             'isi' => $validated['isi'],
+            'gambar' => $this->updateGambar($request, $edukasi),
             'urutan' => $validated['urutan'] ?? 0,
             'is_published' => $request->boolean('is_published'),
         ]);
@@ -159,6 +162,10 @@ class EdukasiController extends Controller
      */
     public function destroy(Edukasi $edukasi)
     {
+        if ($edukasi->gambar) {
+            Storage::disk('public')->delete($edukasi->gambar);
+        }
+
         $edukasi->delete();
 
         return redirect()
@@ -176,9 +183,35 @@ class EdukasiController extends Controller
             'kategori' => 'required|string|max:100',
             'ringkasan' => 'nullable|string|max:500',
             'isi' => 'required|string',
+            'gambar' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
+            'hapus_gambar' => 'nullable|boolean',
             'urutan' => 'nullable|integer|min:0',
             'is_published' => 'nullable|boolean',
         ]);
+    }
+
+    /**
+     * Ganti atau hapus gambar tanpa meninggalkan file yatim.
+     */
+    private function updateGambar(Request $request, Edukasi $edukasi): ?string
+    {
+        $path = $edukasi->gambar;
+
+        if ($request->hasFile('gambar')) {
+            if ($path) {
+                Storage::disk('public')->delete($path);
+            }
+
+            return $request->file('gambar')->store('edukasi', 'public');
+        }
+
+        if ($request->boolean('hapus_gambar') && $path) {
+            Storage::disk('public')->delete($path);
+
+            return null;
+        }
+
+        return $path;
     }
 
     /**

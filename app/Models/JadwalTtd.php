@@ -2,6 +2,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class JadwalTtd extends Model
@@ -14,6 +15,7 @@ class JadwalTtd extends Model
         'keterangan',
         'is_active',
         'created_by',
+        'school_id',
     ];
 
     protected function casts(): array
@@ -30,5 +32,10 @@ class JadwalTtd extends Model
             KonsumsiTtd::class,
             'jadwal_ttd_id'
         );
+    }
+
+    public function school(): BelongsTo
+    {
+        return $this->belongsTo(School::class, 'school_id');
     }
 }

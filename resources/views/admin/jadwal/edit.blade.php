@@ -45,7 +45,7 @@
         @method('PUT')
 
         <div class="form-group">
-            <label for="tanggal_jadwal">Tanggal Konsumsi <span style="color:#B3261E;">*</span></label>
+            <label for="tanggal_jadwal">Tanggal Konsumsi <span style="color:#1F7A63;">*</span></label>
             <input
                 id="tanggal_jadwal"
                 type="date"
@@ -56,7 +56,7 @@
         </div>
 
         <div class="form-group">
-            <label for="jam_jadwal">Jam Konsumsi (WIB) <span style="color:#B3261E;">*</span></label>
+            <label for="jam_jadwal">Jam Konsumsi (WIB) <span style="color:#1F7A63;">*</span></label>
             <input
                 id="jam_jadwal"
                 type="time"

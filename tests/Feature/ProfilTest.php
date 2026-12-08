@@ -53,7 +53,6 @@ class ProfilTest extends TestCase
                 'name' => 'Nama Baru',
                 'email' => $remaja->email,
                 'kelas' => 'XI IPA 2',
-                'sekolah' => 'SMA Negeri 2',
                 'no_hp' => '081298765432',
             ])
             ->assertRedirect(route('profil.edit'));
@@ -62,7 +61,7 @@ class ProfilTest extends TestCase
 
         $this->assertSame('Nama Baru', $remaja->name);
         $this->assertSame('XI IPA 2', $remaja->kelas);
-        $this->assertSame('SMA Negeri 2', $remaja->sekolah);
+        $this->assertSame('SMA Negeri 1', $remaja->sekolah);
         $this->assertSame('081298765432', $remaja->no_hp);
         $this->assertNotNull($remaja->email_verified_at);
     }

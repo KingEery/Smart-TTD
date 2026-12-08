@@ -20,9 +20,21 @@ Kirim pesan ini ke support Hostdata sebelum beli.
    composer install --no-dev --optimize-autoloader
    php artisan key:generate
    php artisan migrate --force
+   php artisan storage:link
    ```
 
 6. Buka website dengan HTTPS dan daftar memakai akun percobaan. Dengan `MAIL_MAILER=log`, email verifikasi tersimpan di log Laravel. Buat akun petugas sesuai petunjuk di README.
+
+## Sekolah dan kode undangan
+
+Setelah login sebagai petugas, buka menu **Sekolah** dan buat profil sekolah.
+Smart TTD akan membuat kode undangan 8 karakter. Bagikan kode itu ke siswa;
+mereka dapat memasukkannya saat mendaftar atau setelah login. Setelah siswa
+memasukkan kode, buka menu **Siswa** untuk menyetujui keanggotaan. Data jadwal,
+bukti, dan statistik otomatis dibatasi ke sekolah petugas tersebut.
+
+`php artisan storage:link` wajib dijalankan agar foto materi edukasi yang
+diunggah ke disk `public` bisa diakses lewat browser.
 
 ## Aktifkan email sungguhan dengan SMTP Hostdata
 

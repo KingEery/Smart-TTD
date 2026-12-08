@@ -39,7 +39,10 @@
 
         <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(320px, 1fr)); gap:20px;">
             @forelse($materis as $materi)
-                <div class="card" style="margin-bottom:0; display:flex; flex-direction:column; justify-content:space-between; border:1.5px solid var(--border-card); border-radius:18px; padding:24px; transition:transform 0.2s, box-shadow 0.2s;">
+                <div class="card" style="margin-bottom:0; display:flex; flex-direction:column; justify-content:space-between; border:1px solid var(--border-card); border-radius:18px; padding:24px; transition:transform 0.2s, box-shadow 0.2s;">
+                    @if($materi->gambar_url)
+                        <img src="{{ $materi->gambar_url }}" alt="Foto {{ $materi->judul }}" loading="lazy" style="width:100%; height:160px; object-fit:cover; border-radius:14px; margin-bottom:18px;">
+                    @endif
                     <div>
                         <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:14px;">
                             <div class="feature-icon-box" style="margin-bottom:0; width:44px; height:44px;">
@@ -55,7 +58,7 @@
                                     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
                                 @endif
                             </div>
-                            <span class="badge" style="background:#F2DCD3; color:#6E1A16; font-size:11px; text-transform:uppercase; letter-spacing:0.04em;">
+                            <span class="badge" style="background:#D9EFE6; color:#145845; font-size:11px; text-transform:uppercase; letter-spacing:0.04em;">
                                 Modul {{ $materi->urutan }}
                             </span>
                         </div>
@@ -64,7 +67,7 @@
                             {{ $materi->judul }}
                         </h3>
 
-                        <p style="font-size:13.5px; color:#3A322B; line-height:1.6; margin-bottom:18px;">
+                        <p style="font-size:13.5px; color:#40544B; line-height:1.6; margin-bottom:18px;">
                             {{ $materi->ringkasan }}
                         </p>
                     </div>
@@ -76,7 +79,7 @@
                     </div>
                 </div>
             @empty
-                <div class="card" style="text-align:center; padding:40px; color:#746A5E;">
+                <div class="card" style="text-align:center; padding:40px; color:#6C8078;">
                     <p>Belum ada materi edukasi yang dipublikasikan.</p>
                 </div>
             @endforelse
@@ -84,25 +87,25 @@
     </div>
 
     <!-- Ringkasan Inti Do's & Don'ts dari PDF -->
-    <div class="card" style="border:1.5px solid #E7C9BC; background:#F4EDE1;">
+    <div class="card" style="border:1px solid #DDE8E2; background:#F4F8F6;">
         <h2 class="section-title" style="margin-bottom:14px;">
              3 Pesan Emas Minum Tablet Tambah Darah (TTD)
         </h2>
         <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(250px, 1fr)); gap:16px;">
-            <div style="background:white; border-radius:14px; padding:16px; border:1px solid #F2DCD3;">
+            <div style="background:white; border-radius:14px; padding:16px; border:1px solid #D9EFE6;">
                 
-                <h4 style="font-size:14px; font-weight:700; color:#1A1512; margin-bottom:4px;">Minum dengan Air Putih</h4>
-                <p style="font-size:12.5px; color:#746A5E; line-height:1.5;">Selalu gunakan air putih atau jus buah tinggi vitamin C (jeruk/jambu) untuk memaksimalkan penyerapan zat besi.</p>
+                <h4 style="font-size:14px; font-weight:700; color:#12211C; margin-bottom:4px;">Minum dengan Air Putih</h4>
+                <p style="font-size:12.5px; color:#6C8078; line-height:1.5;">Selalu gunakan air putih atau jus buah tinggi vitamin C (jeruk/jambu) untuk memaksimalkan penyerapan zat besi.</p>
             </div>
-            <div style="background:white; border-radius:14px; padding:16px; border:1px solid #F2DCD3;">
+            <div style="background:white; border-radius:14px; padding:16px; border:1px solid #D9EFE6;">
                 
-                <h4 style="font-size:14px; font-weight:700; color:#1A1512; margin-bottom:4px;">Beri Jeda Teh, Kopi & Susu</h4>
-                <p style="font-size:12.5px; color:#746A5E; line-height:1.5;">Beri jeda minimal 1-2 jam dari teh, kopi, atau susu karena kandungan tanin dan kalsiumnya dapat mengikat zat besi.</p>
+                <h4 style="font-size:14px; font-weight:700; color:#12211C; margin-bottom:4px;">Beri Jeda Teh, Kopi & Susu</h4>
+                <p style="font-size:12.5px; color:#6C8078; line-height:1.5;">Beri jeda minimal 1-2 jam dari teh, kopi, atau susu karena kandungan tanin dan kalsiumnya dapat mengikat zat besi.</p>
             </div>
-            <div style="background:white; border-radius:14px; padding:16px; border:1px solid #F2DCD3;">
+            <div style="background:white; border-radius:14px; padding:16px; border:1px solid #D9EFE6;">
                 
-                <h4 style="font-size:14px; font-weight:700; color:#1A1512; margin-bottom:4px;">Rutin 1 Kali Seminggu</h4>
-                <p style="font-size:12.5px; color:#746A5E; line-height:1.5;">Pilih hari yang sama setiap minggu sepanjang tahun agar cadangan zat besi dan hemoglobin tubuh selalu optimal.</p>
+                <h4 style="font-size:14px; font-weight:700; color:#12211C; margin-bottom:4px;">Rutin 1 Kali Seminggu</h4>
+                <p style="font-size:12.5px; color:#6C8078; line-height:1.5;">Pilih hari yang sama setiap minggu sepanjang tahun agar cadangan zat besi dan hemoglobin tubuh selalu optimal.</p>
             </div>
         </div>
     </div>

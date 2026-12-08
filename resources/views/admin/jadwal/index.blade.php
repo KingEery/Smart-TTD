@@ -110,7 +110,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="6" style="text-align:center; padding:36px; color:#746A5E;">
+                            <td colspan="6" style="text-align:center; padding:36px; color:#6C8078;">
                                 
                                 <strong>Belum ada jadwal TTD yang dibuat.</strong>
                                 <p style="font-size:13px; margin-top:4px;">Klik tombol "+ Tambah Jadwal Baru" di atas untuk memulai.</p>

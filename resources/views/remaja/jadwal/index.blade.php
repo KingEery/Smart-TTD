@@ -96,9 +96,9 @@
                 </div>
             </div>
         @empty
-            <div style="text-align:center; padding:40px 16px; color:#746A5E;">
+            <div style="text-align:center; padding:40px 16px; color:#6C8078;">
                 
-                <h3 style="font-size:17px; font-weight:700; color:#1A1512; margin-bottom:6px;">Belum Ada Jadwal Tersedia</h3>
+                <h3 style="font-size:17px; font-weight:700; color:#12211C; margin-bottom:6px;">Belum Ada Jadwal Tersedia</h3>
                 <p style="font-size:14px; max-width:400px; margin:0 auto;">
                     Saat ini belum ada jadwal konsumsi TTD baru yang dibuat. Silakan periksa kembali nanti atau hubungi petugas.
                 </p>

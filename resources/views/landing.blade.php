@@ -144,6 +144,13 @@
             @forelse($materis as $materi)
                 <a href="{{ route('edukasi.show', $materi->slug) }}" class="module-row">
                     <span class="module-index">MODUL {{ str_pad($materi->urutan, 2, '0', STR_PAD_LEFT) }}</span>
+                    <span class="module-thumb">
+                        @if($materi->gambar_url)
+                            <img src="{{ $materi->gambar_url }}" alt="Foto {{ $materi->judul }}" loading="lazy">
+                        @else
+                            {{ str_pad($materi->urutan, 2, '0', STR_PAD_LEFT) }}
+                        @endif
+                    </span>
                     <div>
                         <h3 class="module-title">{{ $materi->judul }}</h3>
                         <p class="module-summary">{{ $materi->ringkasan }}</p>
@@ -198,7 +205,7 @@
             <a href="{{ route('register') }}" class="btn btn-primary">
                 Daftar akun Smart TTD
             </a>
-            <span style="font-family:var(--font-mono); font-size:10px; text-transform:uppercase; letter-spacing:.08em; color:var(--muted);">
+            <span style="font-family:var(--font-sans); font-size:12px; color:var(--muted);">
                 Sudah punya akun? <a href="{{ route('login') }}" style="color:var(--accent); font-weight:600;">Masuk di sini</a>
             </span>
         </div>

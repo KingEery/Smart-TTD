@@ -5,6 +5,9 @@
 @section('content')
 
     @php
+        $currentUser = auth()->user();
+        $school = $currentUser->school;
+
         $aksiUrl = $misi
             ? match ($misi->aksi()) {
                 'kirim', 'perbaiki' => route('remaja.bukti-video.create', ['jadwal_id' => $misi->jadwal->id]),
@@ -15,6 +18,51 @@
 
         $nudge = $misi?->nudge();
     @endphp
+
+    @if(! $currentUser->isSchoolApproved() || ! $currentUser->hasSchool())
+        <div class="card" style="margin-bottom:24px;">
+            <span class="kicker">Status sekolah</span>
+            <h2 class="section-title" style="margin-bottom:6px;">
+                {{ $school?->nama ?? 'Belum terhubung ke sekolah' }}
+            </h2>
+            <p class="page-caption" style="margin-bottom:18px;">
+                @if($currentUser->isSchoolPending())
+                    Kode sekolah sudah diterima. Petugas sekolah masih memeriksa keanggotaanmu.
+                    Selama menunggu, kamu bisa membaca materi edukasi dan melengkapi profil.
+                @elseif($currentUser->isSchoolRejected())
+                    Keanggotaanmu di sekolah ini ditolak. Masukkan kode sekolah lain dari petugas.
+                @else
+                    Masukkan kode undangan dari petugas sekolah untuk mengaktifkan jadwal dan pengiriman bukti.
+                @endif
+            </p>
+
+            @if($currentUser->isSchoolPending())
+                <span class="badge badge-warning">Menunggu verifikasi petugas</span>
+            @else
+                <form action="{{ route('profil.school') }}" method="POST" style="display:flex; gap:10px; flex-wrap:wrap; align-items:flex-end;">
+                    @csrf
+                    <div class="form-group" style="flex:1; min-width:220px; margin-bottom:0;">
+                        <label for="school_code">Kode sekolah</label>
+                        <input
+                            id="school_code"
+                            type="text"
+                            name="school_code"
+                            value="{{ old('school_code') }}"
+                            placeholder="Contoh: ABCD2345"
+                            maxlength="20"
+                            required
+                            autocomplete="off"
+                            style="text-transform:uppercase;"
+                        >
+                        @error('school_code')
+                            <p class="form-hint" style="color:var(--danger);">{{ $message }}</p>
+                        @enderror
+                    </div>
+                    <button type="submit" class="btn btn-primary">Hubungkan sekolah</button>
+                </form>
+            @endif
+        </div>
+    @endif
 
     @if($nudge)
         <div class="info-box info-box-{{ $nudge['kind'] }}" style="margin-bottom:20px;" role="status">
@@ -29,7 +77,7 @@
 
     <!-- Hero + Misi Minggu Ini -->
     <div class="hero-banner">
-        <span class="kicker">Dashboard Remaja</span>
+        <span class="kicker">Dashboard Remaja{{ $school ? ' · '.$school->nama : '' }}</span>
 
         <h1 class="hero-title">
             Hai, {{ Auth::user()->name }}!
@@ -38,59 +86,74 @@
             Fokus ke satu hal: selesaikan misi TTD minggu ini.
         </p>
 
-        @if($misi)
-            <div class="mission-card">
-                <div class="mission-top">
-                    <div>
-                        <div class="mission-label">Misi Minggu Ini</div>
-                        <div class="mission-title">{{ $misi->judul() }}</div>
-                        <div class="mission-desc">{{ $misi->deskripsi() }}</div>
+        @if($currentUser->isSchoolApproved())
+            @if($misi)
+                <div class="mission-card">
+                    <div class="mission-top">
+                        <div>
+                            <div class="mission-label">Misi Minggu Ini</div>
+                            <div class="mission-title">{{ $misi->judul() }}</div>
+                            <div class="mission-desc">{{ $misi->deskripsi() }}</div>
+                        </div>
+
+                        <span class="badge {{ $misi->badgeClass() }}">{{ $misi->label() }}</span>
                     </div>
 
-                    <span class="badge {{ $misi->badgeClass() }}">{{ $misi->label() }}</span>
-                </div>
+                    <div class="mission-meta">
+                        <span> {{ $misi->jadwal->tanggal_jadwal->translatedFormat('l, d F Y') }}</span>
+                        <span> Pukul {{ substr($misi->jadwal->jam_jadwal, 0, 5) }} WIB</span>
+                        <span> Jendela kirim {{ $misi->mulai()->format('H:i') }}–{{ $misi->selesai()->format('H:i') }} WIB</span>
+                    </div>
 
-                <div class="mission-meta">
-                    <span> {{ $misi->jadwal->tanggal_jadwal->translatedFormat('l, d F Y') }}</span>
-                    <span> Pukul {{ substr($misi->jadwal->jam_jadwal, 0, 5) }} WIB</span>
-                    <span> Jendela kirim {{ $misi->mulai()->format('H:i') }}–{{ $misi->selesai()->format('H:i') }} WIB</span>
-                </div>
+                    <div class="mission-countdown">
+                         {{ $misi->hitungMundur() }}
+                    </div>
 
-                <div class="mission-countdown">
-                     {{ $misi->hitungMundur() }}
-                </div>
+                    <div class="mission-actions">
+                        <a href="{{ $aksiUrl }}" class="btn btn-primary">
+                            {{ $misi->aksiLabel() }}
+                        </a>
 
-                <div class="mission-actions">
-                    <a href="{{ $aksiUrl }}" class="btn btn-primary">
-                        {{ $misi->aksiLabel() }}
-                    </a>
-
-                    <a href="{{ route('remaja.jadwal.index') }}" class="btn btn-outline btn-sm">
-                        Lihat semua jadwal
-                    </a>
+                        <a href="{{ route('remaja.jadwal.index') }}" class="btn btn-outline btn-sm">
+                            Lihat semua jadwal
+                        </a>
+                    </div>
                 </div>
-            </div>
+            @else
+                <div class="mission-card">
+                    <div class="mission-top">
+                        <div>
+                            <div class="mission-label">Misi Minggu Ini</div>
+                            <div class="mission-title">Belum ada jadwal TTD</div>
+                            <div class="mission-desc">
+                                Petugas belum menambahkan jadwal berikutnya. Sementara itu, kamu bisa membaca edukasi atau melihat riwayat bukti.
+                            </div>
+                        </div>
+
+                        <span class="badge badge-neutral">Menunggu jadwal</span>
+                    </div>
+
+                    <div class="mission-actions">
+                        <a href="{{ route('remaja.edukasi.index') }}" class="btn btn-secondary">
+                            Baca edukasi
+                        </a>
+                        <a href="{{ route('remaja.bukti-video.index') }}" class="btn btn-outline">
+                            Lihat riwayat
+                        </a>
+                    </div>
+                </div>
+            @endif
         @else
             <div class="mission-card">
-                <div class="mission-top">
-                    <div>
-                        <div class="mission-label">Misi Minggu Ini</div>
-                        <div class="mission-title">Belum ada jadwal TTD</div>
-                        <div class="mission-desc">
-                            Petugas belum menambahkan jadwal berikutnya. Sementara itu, kamu bisa membaca edukasi atau melihat riwayat bukti.
-                        </div>
-                    </div>
-
-                    <span class="badge badge-neutral">Menunggu jadwal</span>
+                <div class="mission-label">Akses terbatas</div>
+                <div class="mission-title">Menunggu verifikasi sekolah</div>
+                <div class="mission-desc">
+                    Jadwal dan pengiriman bukti aktif setelah petugas sekolah menyetujui keanggotaanmu.
+                    Sementara ini, baca materi edukasi atau lengkapi profil.
                 </div>
-
                 <div class="mission-actions">
-                    <a href="{{ route('remaja.edukasi.index') }}" class="btn btn-secondary">
-                        Baca edukasi
-                    </a>
-                    <a href="{{ route('remaja.bukti-video.index') }}" class="btn btn-outline">
-                        Lihat riwayat
-                    </a>
+                    <a href="{{ route('remaja.edukasi.index') }}" class="btn btn-primary">Baca edukasi</a>
+                    <a href="{{ route('profil.edit') }}" class="btn btn-outline">Buka profil</a>
                 </div>
             </div>
         @endif
@@ -120,7 +183,7 @@
         </div>
 
         @if($siklusKalender->isEmpty())
-            <div style="text-align:center; padding:30px 16px; color:#746A5E;">
+            <div style="text-align:center; padding:30px 16px; color:#6C8078;">
                 
                 <p style="font-size:13px;">Belum ada riwayat jadwal yang bisa ditampilkan.</p>
             </div>
@@ -189,7 +252,7 @@
                 </div>
                 <div class="stat-value">
                     {{ $streak }}
-                    <span style="font-size:13px; font-weight:600; color:#746A5E;">minggu</span>
+                    <span style="font-size:13px; font-weight:600; color:#6C8078;">minggu</span>
                 </div>
             </div>
 

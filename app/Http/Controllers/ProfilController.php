@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\School;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -39,7 +40,6 @@ class ProfilController extends Controller
 
         if ($user->isRemaja()) {
             $rules['kelas'] = 'required|string|max:50';
-            $rules['sekolah'] = 'required|string|max:255';
             $rules['no_hp'] = ['required', 'string', 'max:20', 'regex:/^[0-9+\-\s]{9,20}$/'];
         }
 
@@ -73,6 +73,50 @@ class ProfilController extends Controller
 
         return redirect()->route('profil.edit')
             ->with('success', 'Profil berhasil diperbarui.');
+    }
+
+    /**
+     * Memasukkan kode undangan sekolah untuk akun remaja.
+     */
+    public function joinSchool(Request $request): RedirectResponse
+    {
+        $user = $request->user();
+
+        abort_unless($user->isRemaja(), 403);
+
+        $validated = $request->validate([
+            'school_code' => 'required|string|max:20',
+        ]);
+
+        if ($user->isSchoolApproved() && $user->hasSchool()) {
+            return back()->withErrors([
+                'school_code' => 'Akunmu sudah terverifikasi di sekolah. Hubungi petugas untuk perubahan.',
+            ]);
+        }
+
+        $school = School::query()
+            ->where('kode_unik', strtoupper(trim($validated['school_code'])))
+            ->where('is_active', true)
+            ->first();
+
+        if (! $school) {
+            return back()
+                ->withErrors(['school_code' => 'Kode sekolah tidak valid atau sudah tidak aktif.'])
+                ->withInput();
+        }
+
+        $user->forceFill([
+            'school_id' => $school->id,
+            'school_status' => 'menunggu',
+            'sekolah' => $school->nama,
+            'school_verified_at' => null,
+            'school_verified_by' => null,
+        ])->save();
+
+        return redirect()->route('dashboard.remaja')->with(
+            'success',
+            'Kode sekolah diterima. Tunggu verifikasi petugas sekolah sebelum mengirim bukti.'
+        );
     }
 
     /**

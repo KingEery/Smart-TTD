@@ -35,11 +35,11 @@
         </div>
     @endif
 
-    <form action="{{ route('admin.edukasi.store') }}" method="POST">
+    <form action="{{ route('admin.edukasi.store') }}" method="POST" enctype="multipart/form-data">
         @csrf
 
         <div class="form-group">
-            <label for="judul">Judul Materi <span style="color:#B3261E;">*</span></label>
+            <label for="judul">Judul Materi <span style="color:#1F7A63;">*</span></label>
             <input
                 id="judul"
                 type="text"
@@ -52,7 +52,7 @@
 
         <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px;">
             <div class="form-group">
-                <label for="kategori">Kategori <span style="color:#B3261E;">*</span></label>
+                <label for="kategori">Kategori <span style="color:#1F7A63;">*</span></label>
                 <select name="kategori" id="kategori" required>
                     <option value="pengenalan" {{ old('kategori') == 'pengenalan' ? 'selected' : '' }}>Pengenalan Anemia</option>
                     <option value="gejala_risiko" {{ old('kategori') == 'gejala_risiko' ? 'selected' : '' }}>Gejala & Risiko</option>
@@ -86,7 +86,13 @@
         </div>
 
         <div class="form-group">
-            <label for="isi">Isi Lengkap Panduan (Mendukung Markdown) <span style="color:#B3261E;">*</span></label>
+            <label for="gambar">Foto Utama (opsional)</label>
+            <input id="gambar" type="file" name="gambar" accept="image/jpeg,image/png,image/webp">
+            <p class="form-hint">JPG, PNG, atau WebP. Maksimal 2 MB. Foto tampil di kartu edukasi dan artikel.</p>
+        </div>
+
+        <div class="form-group">
+            <label for="isi">Isi Lengkap Panduan (Mendukung Markdown) <span style="color:#1F7A63;">*</span></label>
             <textarea
                 id="isi"
                 name="isi"

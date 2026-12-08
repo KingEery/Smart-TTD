@@ -35,12 +35,12 @@
         </div>
     @endif
 
-    <form action="{{ route('admin.edukasi.update', $edukasi) }}" method="POST">
+    <form action="{{ route('admin.edukasi.update', $edukasi) }}" method="POST" enctype="multipart/form-data">
         @csrf
         @method('PUT')
 
         <div class="form-group">
-            <label for="judul">Judul Materi <span style="color:#B3261E;">*</span></label>
+            <label for="judul">Judul Materi <span style="color:#1F7A63;">*</span></label>
             <input
                 id="judul"
                 type="text"
@@ -52,7 +52,7 @@
 
         <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px;">
             <div class="form-group">
-                <label for="kategori">Kategori <span style="color:#B3261E;">*</span></label>
+                <label for="kategori">Kategori <span style="color:#1F7A63;">*</span></label>
                 <select name="kategori" id="kategori" required>
                     <option value="pengenalan" {{ old('kategori', $edukasi->kategori) == 'pengenalan' ? 'selected' : '' }}>Pengenalan Anemia</option>
                     <option value="gejala_risiko" {{ old('kategori', $edukasi->kategori) == 'gejala_risiko' ? 'selected' : '' }}>Gejala & Risiko</option>
@@ -85,7 +85,24 @@
         </div>
 
         <div class="form-group">
-            <label for="isi">Isi Lengkap Panduan (Mendukung Markdown) <span style="color:#B3261E;">*</span></label>
+            <label for="gambar">Foto Utama</label>
+
+            @if($edukasi->gambar_url)
+                <div style="margin-bottom:10px;">
+                    <img src="{{ $edukasi->gambar_url }}" alt="Foto {{ $edukasi->judul }}" style="width:100%; max-height:220px; object-fit:cover; border-radius:14px; border:1px solid var(--line);">
+                </div>
+                <label style="display:inline-flex; align-items:center; gap:8px; cursor:pointer; margin-bottom:10px; font-size:13px;">
+                    <input type="checkbox" name="hapus_gambar" value="1" style="width:16px; height:16px; accent-color:var(--primary);">
+                    Hapus foto saat menyimpan
+                </label>
+            @endif
+
+            <input id="gambar" type="file" name="gambar" accept="image/jpeg,image/png,image/webp">
+            <p class="form-hint">Kosongkan jika tidak ingin mengganti foto. JPG, PNG, atau WebP maksimal 2 MB.</p>
+        </div>
+
+        <div class="form-group">
+            <label for="isi">Isi Lengkap Panduan (Mendukung Markdown) <span style="color:#1F7A63;">*</span></label>
             <textarea
                 id="isi"
                 name="isi"

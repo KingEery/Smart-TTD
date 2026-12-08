@@ -135,7 +135,7 @@
                 </p>
 
                 <div class="form-group">
-                    <label for="jadwal_ttd_id">Pilih Jadwal Konsumsi TTD <span style="color:#B3261E;">*</span></label>
+                    <label for="jadwal_ttd_id">Pilih Jadwal Konsumsi TTD <span style="color:#1F7A63;">*</span></label>
 
                     @if($jadwals->isEmpty())
                         <div class="alert alert-danger" style="margin-bottom:0;">
@@ -168,7 +168,7 @@
                 </div>
 
                 <div class="form-group">
-                    <label for="link_drive">Tautan (Link) Google Drive Bukti Video <span style="color:#B3261E;">*</span></label>
+                    <label for="link_drive">Tautan (Link) Google Drive Bukti Video <span style="color:#1F7A63;">*</span></label>
 
                     <div style="display:flex; gap:8px; align-items:flex-start; flex-wrap:wrap;">
                         <input

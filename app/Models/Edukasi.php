@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Facades\Storage;
 
 class Edukasi extends Model
 {
@@ -36,5 +37,12 @@ class Edukasi extends Model
             User::class,
             'created_by'
         );
+    }
+
+    public function getGambarUrlAttribute(): ?string
+    {
+        return $this->gambar
+            ? Storage::disk('public')->url($this->gambar)
+            : null;
     }
 }

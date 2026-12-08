@@ -96,15 +96,14 @@
             </div>
 
             <div class="form-group">
-                <label for="sekolah">Sekolah</label>
-                <input
-                    id="sekolah"
-                    type="text"
-                    name="sekolah"
-                    value="{{ old('sekolah', $user->sekolah) }}"
-                    placeholder="Contoh: SMA Negeri 1"
-                    required
-                >
+                <label>Sekolah</label>
+                <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap; padding:12px 14px; border:1px solid var(--line); border-radius:12px; background:#FBFDFC;">
+                    <strong style="font-size:14px;">{{ $user->school?->nama ?? $user->sekolah ?? 'Belum terhubung ke sekolah' }}</strong>
+                    <span class="badge {{ ! $user->hasSchool() ? 'badge-warning' : ($user->isSchoolApproved() ? 'badge-success' : ($user->isSchoolRejected() ? 'badge-danger' : 'badge-warning')) }}">
+                        {{ $user->schoolStatusLabel() }}
+                    </span>
+                </div>
+                <p class="form-hint">Sekolah hanya bisa diubah lewat kode undangan dari petugas.</p>
             </div>
 
             <div class="form-group">
@@ -126,6 +125,36 @@
             Simpan Perubahan
         </button>
     </form>
+
+    @if($user->isRemaja() && (! $user->isSchoolApproved() || ! $user->hasSchool()))
+        <div style="margin-top:22px; padding-top:18px; border-top:1px solid var(--line);">
+            <h3 class="section-title" style="font-size:18px;">Gabung sekolah</h3>
+            <p class="page-caption" style="margin-bottom:14px;">
+                Masukkan kode undangan dari petugas sekolah. Setelah dikirim, petugas tetap perlu menyetujui keanggotaanmu.
+            </p>
+            <form action="{{ route('profil.school') }}" method="POST" style="display:flex; gap:10px; flex-wrap:wrap; align-items:flex-end;">
+                @csrf
+                <div class="form-group" style="flex:1; min-width:220px; margin-bottom:0;">
+                    <label for="school_code">Kode sekolah</label>
+                    <input
+                        id="school_code"
+                        type="text"
+                        name="school_code"
+                        value="{{ old('school_code') }}"
+                        placeholder="Contoh: ABCD2345"
+                        maxlength="20"
+                        required
+                        autocomplete="off"
+                        style="text-transform:uppercase;"
+                    >
+                    @error('school_code')
+                        <p class="form-hint" style="color:var(--danger);">{{ $message }}</p>
+                    @enderror
+                </div>
+                <button type="submit" class="btn btn-primary">Hubungkan</button>
+            </form>
+        </div>
+    @endif
 </div>
 
 <div class="card" style="max-width:680px; margin:0 auto 28px;">
