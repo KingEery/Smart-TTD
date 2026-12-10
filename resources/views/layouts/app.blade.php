@@ -2181,7 +2181,7 @@
     <header class="header-nav">
         <div class="header-container">
             <!-- Brand Logo -->
-            <a href="{{ auth()->check() ? (auth()->user()->role === 'petugas' ? route('dashboard.admin') : route('dashboard.remaja')) : route('landing') }}" class="brand-link">
+            <a href="{{ route(auth()->user()?->dashboardRoute() ?? 'landing') }}" class="brand-link">
                 <div class="brand-icon">
                     <!-- Red Heart with White Medical Cross -->
                     <svg width="28" height="28" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -2201,7 +2201,7 @@
                     <!-- Navigation links -->
                     <nav aria-label="Navigasi utama">
                         <ul class="nav-menu" id="navMenu">
-                            @if(auth()->user()->role === 'petugas')
+                            @if(auth()->user()->isAdmin())
                                 <li>
                                     <a href="{{ route('dashboard.admin') }}" class="nav-link {{ request()->routeIs('dashboard.admin') ? 'active' : '' }}" aria-current="{{ request()->routeIs('dashboard.admin') ? 'page' : 'false' }}">
                                         Dashboard
@@ -2223,8 +2223,8 @@
                                     </a>
                                 </li>
                                 <li>
-                                    <a href="{{ route('admin.bukti-video.index') }}" class="nav-link {{ request()->routeIs('admin.bukti-video.*') ? 'active' : '' }}" aria-current="{{ request()->routeIs('admin.bukti-video.*') ? 'page' : 'false' }}">
-                                        Bukti
+                                    <a href="{{ route('admin.pengurus.index') }}" class="nav-link {{ request()->routeIs('admin.pengurus.*') ? 'active' : '' }}" aria-current="{{ request()->routeIs('admin.pengurus.*') ? 'page' : 'false' }}">
+                                        Approval
                                     </a>
                                 </li>
                                 <li>
@@ -2237,7 +2237,17 @@
                                         Profil
                                     </a>
                                 </li>
-                            @else
+                            @elseif(auth()->user()->isPetugas())
+                                <li><a href="{{ route('dashboard.petugas') }}" class="nav-link {{ request()->routeIs('dashboard.petugas') ? 'active' : '' }}">Dashboard</a></li>
+                                <li><a href="{{ route('admin.bukti-video.index') }}" class="nav-link {{ request()->routeIs('admin.bukti-video.*') ? 'active' : '' }}">Bukti</a></li>
+                                <li><a href="{{ route('profil.edit') }}" class="nav-link {{ request()->routeIs('profil.*') ? 'active' : '' }}">Profil</a></li>
+                            @elseif(auth()->user()->isPengurus() && auth()->user()->canManageSchool())
+                                <li><a href="{{ route('dashboard.pengurus') }}" class="nav-link {{ request()->routeIs('dashboard.pengurus') ? 'active' : '' }}">Dashboard</a></li>
+                                <li><a href="{{ route('admin.siswa.index') }}" class="nav-link {{ request()->routeIs('admin.siswa.*') ? 'active' : '' }}">Siswa</a></li>
+                                <li><a href="{{ route('admin.jadwal.index') }}" class="nav-link {{ request()->routeIs('admin.jadwal.*') ? 'active' : '' }}">Jadwal</a></li>
+                                <li><a href="{{ route('admin.sekolah.edit') }}" class="nav-link {{ request()->routeIs('admin.sekolah.*') ? 'active' : '' }}">Sekolah</a></li>
+                                <li><a href="{{ route('profil.edit') }}" class="nav-link {{ request()->routeIs('profil.*') ? 'active' : '' }}">Profil</a></li>
+                            @elseif(auth()->user()->isRemaja())
                                 <li>
                                     <a href="{{ route('dashboard.remaja') }}" class="nav-link {{ request()->routeIs('dashboard.remaja') ? 'active' : '' }}" aria-current="{{ request()->routeIs('dashboard.remaja') ? 'page' : 'false' }}">
                                         Dashboard
@@ -2276,7 +2286,7 @@
                     <a href="{{ route('profil.edit') }}" class="user-pill" aria-label="Buka profil saya">
                         <span class="user-name" style="font-weight: 700; color: #12211C;">{{ auth()->user()->name }}</span>
                         <span class="user-role-tag {{ auth()->user()->role === 'petugas' ? 'role-petugas' : '' }}">
-                            {{ auth()->user()->role === 'petugas' ? 'Petugas' : 'Remaja' }}
+                            {{ auth()->user()->isAdmin() ? 'Admin' : (auth()->user()->isPetugas() ? 'Petugas' : (auth()->user()->isPengurus() ? 'Pengurus' : 'Remaja')) }}
                         </span>
                     </a>
                     <!-- Logout Button -->

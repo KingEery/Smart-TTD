@@ -13,7 +13,7 @@ class EdukasiSeeder extends Seeder
      */
     public function run(): void
     {
-        $admin = User::where('role', 'petugas')->first();
+        $admin = User::where('role', 'admin')->first();
         $adminId = $admin ? $admin->id : null;
 
         $materis = [

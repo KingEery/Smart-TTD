@@ -23,6 +23,8 @@ class User extends Authenticatable implements MustVerifyEmail
         'school_status',
         'no_hp',
         'password',
+        'pengurus_status',
+        'pengurus_school_address',
     ];
 
     /**
@@ -128,6 +130,36 @@ class User extends Authenticatable implements MustVerifyEmail
     public function isPetugas(): bool
     {
         return $this->role === 'petugas';
+    }
+
+    public function isAdmin(): bool
+    {
+        return $this->role === 'admin';
+    }
+
+    public function isPengurus(): bool
+    {
+        return $this->role === 'pengurus';
+    }
+
+    public function canManageSchool(): bool
+    {
+        return $this->isAdmin() || ($this->isPengurus() && $this->pengurus_status === 'disetujui' && $this->hasSchool());
+    }
+
+    public function dashboardRoute(): string
+    {
+        return match ($this->role) {
+            'admin' => 'dashboard.admin',
+            'petugas' => 'dashboard.petugas',
+            'pengurus' => $this->canManageSchool() ? 'dashboard.pengurus' : 'pengurus.pending',
+            default => 'dashboard.remaja',
+        };
+    }
+
+    public function isPengurusPending(): bool
+    {
+        return $this->isPengurus() && $this->pengurus_status === 'menunggu';
     }
 
     public function isRemaja(): bool

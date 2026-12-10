@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\School;
 use App\Models\User;
 use App\Notifications\VerifyEmail;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -39,12 +40,14 @@ class AuthTest extends TestCase
     public function test_registrasi_membuat_akun_remaja_dan_mengirim_verifikasi(): void
     {
         Notification::fake();
+        School::factory()->create(['kode_unik' => 'ABCD2345']);
 
         $response = $this->post(route('register.store'), [
             'name' => 'Siti Aminah',
             'email' => 'siti@example.test',
             'kelas' => 'XI IPA 2',
             'sekolah' => 'SMA Negeri 1',
+            'school_code' => 'ABCD2345',
             'no_hp' => '081234567890',
             'password' => 'rahasia123',
             'password_confirmation' => 'rahasia123',

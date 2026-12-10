@@ -12,11 +12,21 @@ use Illuminate\Support\Facades\Auth;
 
 class DashboardController extends Controller
 {
+    public function petugas()
+    {
+        abort_unless(Auth::user()->isPetugas(), 403);
+
+        $menungguVerifikasi = BuktiVideo::where('status_verifikasi', 'menunggu_verifikasi')->count();
+
+        return view('petugas.dashboard', compact('menungguVerifikasi'));
+    }
+
     /**
-     * Dashboard untuk petugas.
+     * Dashboard untuk admin manajemen.
      */
     public function admin()
     {
+        abort_unless(Auth::user()->canManageSchool(), 403);
         $schoolId = Auth::user()->school_id;
 
         // Statistik keseluruhan, dibatasi ke sekolah petugas jika ada.

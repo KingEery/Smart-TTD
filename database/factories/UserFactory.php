@@ -53,4 +53,10 @@ class UserFactory extends Factory
         return $this->state(fn () => ['role' => 'petugas'])
             ->afterCreating(fn (User $user) => $user->forceFill(['role' => 'petugas'])->save());
     }
+
+    public function admin(): static
+    {
+        return $this->state(fn () => ['role' => 'admin'])
+            ->afterCreating(fn (User $user) => $user->forceFill(['role' => 'admin'])->save());
+    }
 }

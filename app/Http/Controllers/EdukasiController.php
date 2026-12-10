@@ -18,10 +18,7 @@ class EdukasiController extends Controller
     {
         // Jika sudah login, redirect langsung ke dashboard masing-masing role
         if (Auth::check()) {
-            if (Auth::user()->role === 'petugas') {
-                return redirect()->route('dashboard.admin');
-            }
-            return redirect()->route('dashboard.remaja');
+            return redirect()->route(Auth::user()->dashboardRoute());
         }
 
         $materis = Edukasi::where('is_published', true)
@@ -75,7 +72,7 @@ class EdukasiController extends Controller
     }
 
     /**
-     * Halaman kelola edukasi untuk Admin / Petugas.
+     * Halaman kelola edukasi untuk admin.
      */
     public function adminIndex()
     {

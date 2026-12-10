@@ -17,8 +17,8 @@
             <p class="page-caption">Kelola data akun dan kata sandi kamu.</p>
         </div>
 
-        <span class="badge {{ $user->isPetugas() ? 'badge-neutral' : 'badge-success' }}">
-            {{ $user->isPetugas() ? 'Petugas' : 'Remaja' }}
+        <span class="badge {{ ($user->isPetugas() || $user->isAdmin()) ? 'badge-neutral' : 'badge-success' }}">
+            {{ $user->isAdmin() ? 'Admin' : ($user->isPetugas() ? 'Petugas' : ($user->isPengurus() ? 'Pengurus' : 'Remaja')) }}
         </span>
     </div>
 

@@ -78,7 +78,7 @@ class StudentController extends Controller
 
     private function authorizeStudent(User $student): void
     {
-        abort_unless(Auth::user()->isPetugas(), 403);
+        abort_unless(Auth::user()->canManageSchool(), 403);
         abort_unless($student->isRemaja(), 404);
 
         $schoolId = Auth::user()->school_id;

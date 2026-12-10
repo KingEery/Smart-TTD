@@ -32,6 +32,11 @@ class School extends Model
             ->where('role', 'remaja');
     }
 
+    public function pengurus(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'created_by');
+    }
+
     public function jadwal(): HasMany
     {
         return $this->hasMany(JadwalTtd::class, 'school_id');

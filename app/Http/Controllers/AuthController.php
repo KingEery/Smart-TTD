@@ -14,18 +14,22 @@ class AuthController extends Controller
     // Menampilkan halaman registrasi
     public function showRegister()
     {
-        return view('auth.register');
+        return view('auth.register', ['type' => request()->routeIs('register.pengurus') || request()->string('type')->toString() === 'pengurus' ? 'pengurus' : 'siswa']);
     }
 
     // Proses registrasi remaja
     public function register(Request $request)
     {
+        if ($request->string('account_type')->toString() === 'pengurus') {
+            return $this->registerPengurus($request);
+        }
+
         $validated = $request->validate([
             'name' => 'required|string|max:255',
             'email' => 'required|email|max:255|unique:users,email',
             'kelas' => 'required|string|max:50',
             'no_hp' => ['required', 'string', 'max:20', 'regex:/^[0-9+\-\s]{9,20}$/'],
-            'school_code' => 'nullable|string|max:20',
+            'school_code' => 'required|string|max:20',
             'password' => [
                 'required',
                 'confirmed',
@@ -37,26 +41,24 @@ class AuthController extends Controller
 
         $school = null;
 
-        if (! empty($validated['school_code'])) {
-            $school = School::query()
-                ->where('kode_unik', strtoupper(trim($validated['school_code'])))
-                ->where('is_active', true)
-                ->first();
+        $school = School::query()
+            ->where('kode_unik', strtoupper(trim($validated['school_code'])))
+            ->where('is_active', true)
+            ->first();
 
-            if (! $school) {
-                return back()
-                    ->withErrors(['school_code' => 'Kode sekolah tidak valid atau sudah tidak aktif.'])
-                    ->withInput();
-            }
+        if (! $school) {
+            return back()
+                ->withErrors(['school_code' => 'Kode sekolah tidak valid atau sudah tidak aktif.'])
+                ->withInput();
         }
 
         $user = User::create([
             'name' => $validated['name'],
             'email' => $validated['email'],
             'kelas' => $validated['kelas'],
-            'sekolah' => $school?->nama,
-            'school_id' => $school?->id,
-            'school_status' => $school ? 'menunggu' : 'belum_terhubung',
+            'sekolah' => $school->nama,
+            'school_id' => $school->id,
+            'school_status' => 'menunggu',
             'no_hp' => $validated['no_hp'],
             'password' => Hash::make($validated['password']),
         ]);
@@ -81,6 +83,41 @@ class AuthController extends Controller
 
         return redirect()->route('verification.notice')
             ->with('status', 'Akun berhasil dibuat. Cek email kamu untuk tautan verifikasi.');
+    }
+
+    private function registerPengurus(Request $request)
+    {
+        $validated = $request->validate([
+            'name' => 'required|string|max:255',
+            'email' => 'required|email|max:255|unique:users,email',
+            'no_hp' => ['required', 'string', 'max:20', 'regex:/^[0-9+\-\s]{9,20}$/'],
+            'school_name' => 'required|string|max:255',
+            'school_address' => 'nullable|string|max:255',
+            'password' => ['required', 'confirmed', Password::min(8)],
+        ]);
+
+        $user = new User([
+            'name' => $validated['name'],
+            'email' => $validated['email'],
+            'no_hp' => $validated['no_hp'],
+            'password' => Hash::make($validated['password']),
+            'pengurus_status' => 'menunggu',
+            'sekolah' => $validated['school_name'],
+            'pengurus_school_address' => $validated['school_address'] ?? null,
+        ]);
+        $user->forceFill(['role' => 'pengurus'])->save();
+
+        try {
+            $user->sendEmailVerificationNotification();
+        } catch (\Throwable $exception) {
+            report($exception);
+        }
+
+        Auth::login($user);
+        $request->session()->regenerate();
+
+        return redirect()->route('verification.notice')
+            ->with('status', 'Pendaftaran pengurus berhasil. Verifikasi email, lalu tunggu persetujuan admin.');
     }
 
     // Menampilkan halaman login
@@ -112,15 +149,23 @@ class AuthController extends Controller
 
         if (! $user->hasVerifiedEmail()) {
             // Akun petugas dibuat manual oleh pengelola dan dianggap tepercaya.
-            if ($user->isPetugas()) {
+            if ($user->isAdmin()) {
                 $user->forceFill(['email_verified_at' => now()])->save();
             } else {
                 return redirect()->route('verification.notice');
             }
         }
 
-        if ($user->role === 'petugas') {
+        if ($user->isAdmin()) {
             return redirect()->route('dashboard.admin');
+        }
+
+        if ($user->isPetugas()) {
+            return redirect()->route('dashboard.petugas');
+        }
+
+        if ($user->isPengurus()) {
+            return redirect()->route($user->dashboardRoute());
         }
 
         if ($user->role === 'remaja') {

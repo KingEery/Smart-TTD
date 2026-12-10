@@ -5,6 +5,7 @@ use App\Http\Controllers\BuktiVideoController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\EdukasiController;
 use App\Http\Controllers\JadwalTtdController;
+use App\Http\Controllers\PengurusController;
 use App\Http\Controllers\ProfilController;
 use App\Http\Controllers\SchoolController;
 use App\Http\Controllers\StudentController;
@@ -26,6 +27,9 @@ Route::middleware('guest')->group(function () {
 
     Route::get('/register', [AuthController::class, 'showRegister'])
         ->name('register');
+
+    Route::get('/register/pengurus', [AuthController::class, 'showRegister'])
+        ->name('register.pengurus');
 
     Route::post('/register', [AuthController::class, 'register'])
         ->middleware('throttle:10,1')
@@ -73,8 +77,18 @@ Route::middleware('auth')->group(function () {
         ->middleware('throttle:6,1')
         ->name('verification.send');
 
+    Route::get('/pengurus/menunggu', [PengurusController::class, 'pending'])
+        ->middleware('role:pengurus')
+        ->name('pengurus.pending');
+
     // Fitur aplikasi hanya tersedia untuk email yang sudah terverifikasi.
     Route::middleware('verified')->group(function () {
+
+        Route::middleware('role:pengurus')->group(function () {
+            Route::get('/dashboard/pengurus', [DashboardController::class, 'admin'])
+                ->middleware('school.approved')
+                ->name('dashboard.pengurus');
+        });
 
         // Dashboard & Fitur Remaja
         Route::middleware('role:remaja')->group(function () {
@@ -112,12 +126,16 @@ Route::middleware('auth')->group(function () {
             });
         });
 
-        // Dashboard & Fitur Petugas / Admin
-        Route::middleware('role:petugas')->group(function () {
+        // Dashboard admin untuk manajemen aplikasi
+        Route::get('/dashboard/admin', [DashboardController::class, 'admin'])
+            ->middleware('role:admin')
+            ->name('dashboard.admin');
 
-            Route::get('/dashboard/admin', [DashboardController::class, 'admin'])
-                ->name('dashboard.admin');
+        Route::get('/dashboard/petugas', [DashboardController::class, 'petugas'])
+            ->middleware('role:petugas')
+            ->name('dashboard.petugas');
 
+        Route::middleware(['role:admin,pengurus', 'school.approved'])->group(function () {
             // Fitur admin
             Route::prefix('admin')->name('admin.')->group(function () {
 
@@ -140,34 +158,26 @@ Route::middleware('auth')->group(function () {
                 Route::delete('/jadwal/{jadwal}', [JadwalTtdController::class, 'destroy'])
                     ->name('jadwal.destroy');
 
-                // Edukasi
-                Route::get('/edukasi', [EdukasiController::class, 'adminIndex'])
-                    ->name('edukasi.index');
+                // Edukasi publik dikelola admin Smart TTD.
+                Route::middleware('role:admin')->group(function () {
+                    Route::get('/edukasi', [EdukasiController::class, 'adminIndex'])
+                        ->name('edukasi.index');
 
-                Route::get('/edukasi/tambah', [EdukasiController::class, 'create'])
-                    ->name('edukasi.create');
+                    Route::get('/edukasi/tambah', [EdukasiController::class, 'create'])
+                        ->name('edukasi.create');
 
-                Route::post('/edukasi', [EdukasiController::class, 'store'])
-                    ->name('edukasi.store');
+                    Route::post('/edukasi', [EdukasiController::class, 'store'])
+                        ->name('edukasi.store');
 
-                Route::get('/edukasi/{edukasi}/edit', [EdukasiController::class, 'edit'])
-                    ->name('edukasi.edit');
+                    Route::get('/edukasi/{edukasi}/edit', [EdukasiController::class, 'edit'])
+                        ->name('edukasi.edit');
 
-                Route::put('/edukasi/{edukasi}', [EdukasiController::class, 'update'])
-                    ->name('edukasi.update');
+                    Route::put('/edukasi/{edukasi}', [EdukasiController::class, 'update'])
+                        ->name('edukasi.update');
 
-                Route::delete('/edukasi/{edukasi}', [EdukasiController::class, 'destroy'])
-                    ->name('edukasi.destroy');
-
-                // Bukti video
-                Route::get('/bukti-video', [BuktiVideoController::class, 'adminIndex'])
-                    ->name('bukti-video.index');
-
-                Route::get('/bukti-video/{buktiVideo}/stream', [BuktiVideoController::class, 'stream'])
-                    ->name('bukti-video.stream');
-
-                Route::post('/bukti-video/{buktiVideo}/verifikasi', [BuktiVideoController::class, 'verify'])
-                    ->name('bukti-video.verify');
+                    Route::delete('/edukasi/{edukasi}', [EdukasiController::class, 'destroy'])
+                        ->name('edukasi.destroy');
+                });
 
                 // Sekolah & siswa
                 Route::get('/sekolah', [SchoolController::class, 'edit'])
@@ -193,7 +203,30 @@ Route::middleware('auth')->group(function () {
 
                 Route::post('/siswa/{student}/reject', [StudentController::class, 'reject'])
                     ->name('siswa.reject');
+
+                Route::get('/pengurus', [PengurusController::class, 'index'])
+                    ->middleware('role:admin')
+                    ->name('pengurus.index');
+
+                Route::post('/pengurus/{user}/approve', [PengurusController::class, 'approve'])
+                    ->middleware('role:admin')
+                    ->name('pengurus.approve');
+
+                Route::post('/pengurus/{user}/reject', [PengurusController::class, 'reject'])
+                    ->middleware('role:admin')
+                    ->name('pengurus.reject');
             });
+        });
+
+        Route::middleware('role:petugas')->prefix('admin')->name('admin.')->group(function () {
+            Route::get('/bukti-video', [BuktiVideoController::class, 'adminIndex'])
+                ->name('bukti-video.index');
+
+            Route::get('/bukti-video/{buktiVideo}/stream', [BuktiVideoController::class, 'stream'])
+                ->name('bukti-video.stream');
+
+            Route::post('/bukti-video/{buktiVideo}/verifikasi', [BuktiVideoController::class, 'verify'])
+                ->name('bukti-video.verify');
         });
     });
 });

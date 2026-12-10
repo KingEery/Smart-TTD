@@ -1,12 +1,23 @@
 @extends('layouts.app')
 
-@section('title', 'Dashboard Petugas - Smart TTD')
+@section('title', 'Dashboard Admin - Smart TTD')
 
 @section('content')
 
+@if(auth()->user()->isAdmin())
+<div class="card" style="margin-bottom:18px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;">
+        <div><h2 class="section-title" style="margin-bottom:4px;">Approval Pengurus Sekolah</h2><p class="page-caption">Periksa pendaftaran pengurus dan buat token sekolah.</p></div>
+        <a href="{{ route('admin.pengurus.index') }}" class="btn btn-primary btn-sm">Buka Approval Pengurus &rarr;</a>
+    </div>
+</div>
+@elseif(auth()->user()->isPengurus() && auth()->user()->school)
+<div class="card" style="margin-bottom:18px;"><h2 class="section-title">Token Sekolah</h2><p class="page-caption">Bagikan token ini kepada siswa saat mendaftar.</p><div style="font-size:30px;font-weight:800;letter-spacing:5px;color:var(--primary);">{{ auth()->user()->school->kode_unik }}</div></div>
+@endif
+
     <!-- Admin Welcome Banner -->
     <div class="hero-banner">
-        <span class="kicker">Panel Petugas{{ auth()->user()->school ? ' · '.auth()->user()->school->nama : ' · Semua sekolah' }}</span>
+        <span class="kicker">Panel Admin{{ auth()->user()->school ? ' · '.auth()->user()->school->nama : ' · Semua sekolah' }}</span>
 
         <h1 class="hero-title">
             Selamat Datang, {{ Auth::user()->name }}!
@@ -25,19 +36,6 @@
                 Tambah Jadwal TTD Baru
             </a>
 
-            <a href="{{ route('admin.bukti-video.index') }}" class="btn btn-secondary">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
-                    <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
-                </svg>
-                Verifikasi Bukti Konsumsi
-                @if($menungguVerifikasi > 0)
-                    <span style="background:var(--accent); color:#fff; border-radius:0; padding:2px 6px; font-size:10px; margin-left:4px; font-family:var(--font-mono);">
-                        {{ $menungguVerifikasi }}
-                    </span>
-                @endif
-            </a>
-
             <a href="{{ route('admin.jadwal.index') }}" class="btn btn-outline">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
@@ -48,6 +46,7 @@
                 Daftar Jadwal
             </a>
 
+            @if(auth()->user()->isAdmin())
             <a href="{{ route('admin.edukasi.index') }}" class="btn btn-outline">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
@@ -55,6 +54,7 @@
                 </svg>
                 Kelola Edukasi
             </a>
+            @endif
         </div>
     </div>
 
@@ -360,90 +360,6 @@
             </div>
         @endif
     </div>
-
-    <!-- Aktivitas Bukti Video Terbaru -->
-    <div class="card">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:18px; flex-wrap:wrap; gap:12px;">
-            <h2 class="section-title" style="margin-bottom:0;">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
-                    <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
-                </svg>
-                Aktivitas Pengumpulan Bukti Terbaru
-            </h2>
-            <a href="{{ route('admin.bukti-video.index') }}" class="btn btn-secondary btn-sm">
-                Buka Halaman Verifikasi Bukti &rarr;
-            </a>
-        </div>
-
-        @if($videos->count() > 0)
-            <div class="table-responsive">
-                <table>
-                    <thead>
-                        <tr>
-                            <th>Nama Peserta</th>
-                            <th>Jadwal Konsumsi</th>
-                            <th>Waktu Pengiriman</th>
-                            <th>Tipe Bukti</th>
-                            <th>Status Verifikasi</th>
-                            <th>Aksi</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @foreach($videos as $video)
-                            <tr>
-                                <td>
-                                    <strong>{{ $video->user->name ?? '-' }}</strong>
-                                    <div style="font-size:12px; color:#6C8078;">{{ $video->user->email ?? '-' }}</div>
-                                    @if($video->user?->kelas || $video->user?->sekolah)
-                                        <div style="font-size:12px; color:#8A9A93;">
-                                            {{ collect([$video->user->kelas, $video->user->sekolah])->filter()->join(' • ') }}
-                                        </div>
-                                    @endif
-                                </td>
-                                <td>
-                                    {{ $video->konsumsi?->jadwal?->tanggal_jadwal?->translatedFormat('d F Y') ?? '-' }}
-                                </td>
-                                <td>
-                                    {{ $video->created_at?->format('d-m-Y H:i') ?? '-' }}
-                                </td>
-                                <td>
-                                    @if($video->link_drive)
-                                        <span class="badge" style="background:#E1EEF6; color:#356A93; border:1px solid #E1EEF6; font-size:11px;">
-                                            Google Drive
-                                        </span>
-                                    @else
-                                        <span class="badge" style="background:#EAF3EF; color:#40544B; font-size:11px;">
-                                            File Upload
-                                        </span>
-                                    @endif
-                                </td>
-                                <td>
-                                    @if($video->status_verifikasi === 'terverifikasi')
-                                        <span class="badge badge-success">Terverifikasi</span>
-                                    @elseif($video->status_verifikasi === 'perlu_unggahan_ulang')
-                                        <span class="badge badge-danger">Perlu Kirim Ulang</span>
-                                    @else
-                                        <span class="badge badge-warning">Menunggu Verifikasi</span>
-                                    @endif
-                                </td>
-                                <td>
-                                    <a href="{{ route('admin.bukti-video.index') }}" class="btn btn-primary btn-sm">
-                                        Periksa Bukti
-                                    </a>
-                                </td>
-                            </tr>
-                        @endforeach
-                    </tbody>
-                </table>
-            </div>
-        @else
-            <div style="text-align:center; padding:32px 16px; color:#6C8078;">
-                
-                <h3 style="font-size:16px; font-weight:700; color:#12211C; margin-bottom:4px;">Belum ada kiriman bukti dari peserta</h3>
-                <p style="font-size:13px;">Tautan Google Drive yang dikirimkan remaja putri akan otomatis muncul di sini untuk diperiksa.</p>
-            </div>
-        @endif
-    </div>
-
 @endsection
+
+

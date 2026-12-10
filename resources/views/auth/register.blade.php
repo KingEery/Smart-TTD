@@ -13,9 +13,9 @@
                 <path d="M11 7h2v3h3v2h-3v3h-2v-3H8v-2h3V7z" fill="#ffffff"/>
             </svg>
         </div>
-        <span class="kicker" style="justify-content:center; margin-bottom:8px;">Pendaftaran</span>
+        <span class="kicker" style="justify-content:center; margin-bottom:8px;">Pendaftaran {{ $type === 'pengurus' ? 'Pengurus' : 'Siswa' }}</span>
         <h1 style="margin-bottom:6px;">
-            Buat akun peserta
+            {{ $type === 'pengurus' ? 'Daftar sebagai pengurus sekolah' : 'Buat akun peserta' }}
         </h1>
         <p style="font-size:14px; color:var(--text-muted);">
             Bergabunglah untuk memulai kebiasaan sehat minum Tablet Tambah Darah teratur!
@@ -28,7 +28,7 @@
             <line x1="12" y1="16" x2="12" y2="12"></line>
             <line x1="12" y1="8" x2="12.01" y2="8"></line>
         </svg>
-        <div>Form ini membuat akun <strong>remaja</strong>. Akun <strong>petugas</strong> dibuat oleh pengelola program. Setelah daftar, petugas sekolah tetap harus menyetujui keanggotaanmu sebelum fitur jadwal dan bukti aktif.</div>
+        <div>{{ $type === 'pengurus' ? 'Pendaftaran pengurus akan diperiksa admin. Setelah disetujui, kamu mendapatkan token sekolah untuk dibagikan kepada siswa.' : 'Gunakan token sekolah dari pengurus agar akunmu berada di bawah naungan sekolah yang benar.' }}</div>
     </div>
 
     @if($errors->any())
@@ -48,6 +48,18 @@
 
     <form action="{{ route('register.store') }}" method="POST">
         @csrf
+        <input type="hidden" name="account_type" value="{{ $type === 'pengurus' ? 'pengurus' : 'siswa' }}">
+
+        @if($type === 'pengurus')
+            <div class="form-group">
+                <label for="school_name">Nama Sekolah</label>
+                <input id="school_name" type="text" name="school_name" value="{{ old('school_name') }}" required>
+            </div>
+            <div class="form-group">
+                <label for="school_address">Alamat Sekolah</label>
+                <textarea id="school_address" name="school_address" rows="3">{{ old('school_address') }}</textarea>
+            </div>
+        @endif
 
         <div class="form-group">
             <label for="name">Nama Lengkap</label>
@@ -61,7 +73,6 @@
                 autofocus
             >
         </div>
-
         <div class="form-group">
             <label for="email">Alamat Email</label>
             <input
@@ -74,7 +85,7 @@
             >
             <p class="form-hint">Tautan verifikasi akan dikirim ke email ini.</p>
         </div>
-
+        @if($type !== 'pengurus')
         <div class="form-group">
             <label for="kelas">Kelas</label>
             <input
@@ -86,9 +97,8 @@
                 required
             >
         </div>
-
         <div class="form-group">
-            <label for="school_code">Kode Sekolah (opsional)</label>
+            <label for="school_code">Token Sekolah</label>
             <input
                 id="school_code"
                 type="text"
@@ -97,10 +107,12 @@
                 placeholder="Contoh: ABCD2345"
                 maxlength="20"
                 autocomplete="off"
+                required
                 style="text-transform:uppercase;"
             >
-            <p class="form-hint">Masukkan kode dari petugas sekolah. Bisa juga diisi nanti setelah login.</p>
+            <p class="form-hint">Masukkan token sekolah dari pengurus yang sudah disetujui admin Smart TTD.</p>
         </div>
+        @endif
 
         <div class="form-group">
             <label for="no_hp">Nomor HP</label>
@@ -143,6 +155,10 @@
     </form>
 
     <div style="text-align:center; margin-top:24px; padding-top:20px; border-top:1px solid var(--border-soft); font-size:14px; color:#40544B;">
+        @if($type !== 'pengurus')
+            Ingin mendaftar sebagai pengurus sekolah?
+            <a href="{{ route('register.pengurus') }}" style="color:var(--primary); font-weight:700; text-decoration:none; margin-left:4px;">Daftar pengurus</a><br><br>
+        @endif
         Sudah memiliki akun?
         <a href="{{ route('login') }}" style="color:var(--primary); font-weight:700; text-decoration:none; margin-left:4px;">
             Masuk di sini

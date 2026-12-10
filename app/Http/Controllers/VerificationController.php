@@ -16,13 +16,13 @@ class VerificationController extends Controller
     {
         $user = $request->user();
 
-        if (! $user->hasVerifiedEmail() && $user->isPetugas()) {
+        if (! $user->hasVerifiedEmail() && ($user->isAdmin() || $user->isPetugas())) {
             // Akun petugas dibuat manual dan dianggap tepercaya.
             $user->forceFill(['email_verified_at' => now()])->save();
         }
 
         if ($user->hasVerifiedEmail()) {
-            return redirect()->route($this->dashboardRoute($user));
+            return redirect()->route($user->dashboardRoute());
         }
 
         return view('auth.verify-email', compact('user'));
@@ -36,7 +36,7 @@ class VerificationController extends Controller
         $user = $request->user();
 
         if ($user->hasVerifiedEmail()) {
-            return redirect()->route($this->dashboardRoute($user))
+            return redirect()->route($user->dashboardRoute())
                 ->with('success', 'Email kamu sudah terverifikasi.');
         }
 
@@ -44,7 +44,7 @@ class VerificationController extends Controller
             event(new Verified($user));
         }
 
-        return redirect()->route($this->dashboardRoute($user))
+        return redirect()->route($user->dashboardRoute())
             ->with('success', 'Email berhasil diverifikasi. Selamat datang!');
     }
 
@@ -56,18 +56,11 @@ class VerificationController extends Controller
         $user = $request->user();
 
         if ($user->hasVerifiedEmail()) {
-            return redirect()->route($this->dashboardRoute($user));
+            return redirect()->route($user->dashboardRoute());
         }
 
         $user->sendEmailVerificationNotification();
 
         return back()->with('status', 'Tautan verifikasi baru sudah dikirim ke email kamu.');
-    }
-
-    private function dashboardRoute($user): string
-    {
-        return $user->role === 'petugas'
-            ? 'dashboard.admin'
-            : 'dashboard.remaja';
     }
 }
