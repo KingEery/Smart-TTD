@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\BuktiVideo;
 use App\Models\JadwalTtd;
 use App\Models\KonsumsiTtd;
+use App\Models\School;
 use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -122,5 +123,40 @@ class DashboardPetugasTest extends TestCase
         $this->actingAs($remaja)
             ->get(route('dashboard.admin'))
             ->assertForbidden();
+    }
+
+    public function test_petugas_melihat_jumlah_bukti_menunggu_dari_sekolahnya(): void
+    {
+        $school = School::factory()->create();
+        $petugas = User::factory()->petugas()->create(['school_id' => $school->id]);
+        $siswaSekolah = User::factory()->create(['school_id' => $school->id]);
+        $siswaLain = User::factory()->create();
+
+        foreach ([$siswaSekolah, $siswaLain] as $siswa) {
+            $jadwal = JadwalTtd::create([
+                'tanggal_jadwal' => today(),
+                'jam_jadwal' => '10:00',
+                'is_active' => true,
+                'created_by' => $petugas->id,
+                'school_id' => $siswa->school_id,
+            ]);
+            $konsumsi = KonsumsiTtd::create([
+                'user_id' => $siswa->id,
+                'jadwal_ttd_id' => $jadwal->id,
+                'tanggal_konsumsi' => today(),
+                'status_konsumsi' => 'tidak_diketahui',
+            ]);
+            BuktiVideo::create([
+                'user_id' => $siswa->id,
+                'konsumsi_ttd_id' => $konsumsi->id,
+                'link_drive' => 'https://drive.google.com/file/d/pending-'.$siswa->id.'/view',
+                'status_verifikasi' => 'menunggu_verifikasi',
+            ]);
+        }
+
+        $this->actingAs($petugas)
+            ->get(route('dashboard.petugas'))
+            ->assertOk()
+            ->assertSee('Buka Bukti Menunggu Verifikasi (1)');
     }
 }

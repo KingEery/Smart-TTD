@@ -18,7 +18,10 @@ class RoleMiddleware
             return redirect()->guest(route('login'));
         }
 
-        if (! in_array($request->user()->role, $roles, true)) {
+        $user = $request->user();
+        $isAllowedSchoolOperator = in_array('petugas', $roles, true) && $user->isSchoolOperator();
+
+        if (! $isAllowedSchoolOperator && ! in_array($user->role, $roles, true)) {
             abort(403, 'Anda tidak memiliki akses ke halaman ini.');
         }
 

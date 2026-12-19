@@ -35,15 +35,25 @@ class KirimPengingatJadwal extends Command
             return self::SUCCESS;
         }
 
-        $remaja = User::query()->where('role', 'remaja')->get();
-
-        if ($remaja->isEmpty()) {
-            $this->warn('Tidak ada akun remaja. Pengingat tidak dikirim dan jadwal tidak ditandai.');
-
-            return self::SUCCESS;
-        }
-
         foreach ($jadwals as $jadwal) {
+            $remaja = User::query()
+                ->where('role', 'remaja')
+                ->when(
+                    $jadwal->school_id,
+                    fn ($query) => $query->where('school_id', $jadwal->school_id)
+                )
+                ->get();
+
+            if ($remaja->isEmpty()) {
+                $this->warn(
+                    'Tidak ada akun remaja untuk jadwal '
+                    .$jadwal->tanggal_jadwal->format('d-m-Y')
+                    .'. Pengingat tidak dikirim dan jadwal tidak ditandai.'
+                );
+
+                continue;
+            }
+
             $label = $jadwal->tanggal_jadwal->format('d-m-Y').' '.substr($jadwal->jam_jadwal, 0, 5).' WIB';
 
             if ($this->option('dry-run')) {

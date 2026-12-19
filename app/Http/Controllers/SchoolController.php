@@ -21,7 +21,7 @@ class SchoolController extends Controller
     {
         $user = Auth::user();
 
-        abort_unless($user->canManageSchool(), 403);
+        abort_unless($user->isSchoolOperator(), 403);
 
         if ($user->school_id) {
             return redirect()
@@ -108,7 +108,7 @@ class SchoolController extends Controller
     {
         $user = Auth::user();
 
-        abort_unless($user->canManageSchool(), 403);
+        abort_unless($user->isSchoolOperator(), 403);
         abort_if($user->school_id && $user->school_id !== $school->id, 403);
     }
 }

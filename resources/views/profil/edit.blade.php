@@ -18,7 +18,7 @@
         </div>
 
         <span class="badge {{ ($user->isPetugas() || $user->isAdmin()) ? 'badge-neutral' : 'badge-success' }}">
-            {{ $user->isAdmin() ? 'Admin' : ($user->isPetugas() ? 'Petugas' : ($user->isPengurus() ? 'Pengurus' : 'Remaja')) }}
+            {{ $user->isAdmin() ? 'Admin' : ($user->isSchoolOperator() ? 'Petugas Sekolah' : 'Remaja') }}
         </span>
     </div>
 

@@ -15,9 +15,9 @@ use App\Support\JendelaPengumpulan;
 use App\Support\SiklusDosis;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Facades\Storage;
 
 class BuktiVideoController extends Controller
 {
@@ -104,7 +104,7 @@ class BuktiVideoController extends Controller
             ->firstOrFail();
 
         // Memastikan jadwal masih aktif.
-        if (!$jadwal->is_active) {
+        if (! $jadwal->is_active) {
             return back()
                 ->withInput()
                 ->with('error', 'Jadwal TTD ini sudah tidak aktif.');
@@ -178,7 +178,14 @@ class BuktiVideoController extends Controller
                 );
         }
 
-        $petugas = User::where('role', 'petugas')
+        $petugas = User::whereIn('role', ['petugas', 'pengurus'])
+            ->where(function ($query) {
+                $query->where('role', 'petugas')
+                    ->orWhere(function ($pengurus) {
+                        $pengurus->where('role', 'pengurus')
+                            ->where('pengurus_status', 'disetujui');
+                    });
+            })
             ->when(
                 $bukti->user?->school_id,
                 fn ($query) => $query->where(function ($sub) use ($bukti) {
@@ -278,7 +285,7 @@ class BuktiVideoController extends Controller
     {
         $videos = BuktiVideo::with([
             'konsumsi.jadwal',
-            'verifikasi'
+            'verifikasi',
         ])
             ->where('user_id', Auth::id())
             ->latest()
@@ -304,7 +311,7 @@ class BuktiVideoController extends Controller
         $videos = BuktiVideo::with([
             'user',
             'konsumsi.jadwal',
-            'verifikasi.petugas'
+            'verifikasi.petugas',
         ])
             ->when($schoolId, fn ($query) => $query->whereHas(
                 'user',
@@ -338,7 +345,7 @@ class BuktiVideoController extends Controller
         $this->authorizeBukti($buktiVideo);
 
         // Jika memiliki link Google Drive, alihkan hanya ke host Google yang diizinkan.
-        if (!empty($buktiVideo->link_drive)) {
+        if (! empty($buktiVideo->link_drive)) {
             $url = $buktiVideo->drive_url;
 
             if ($url === null && GoogleDriveLink::isAllowedHost($buktiVideo->link_drive)) {
@@ -351,10 +358,10 @@ class BuktiVideoController extends Controller
         }
 
         // Fallback untuk data lama berbasis file lokal
-        if (!empty($buktiVideo->file_path)) {
+        if (! empty($buktiVideo->file_path)) {
             $path = Storage::disk('local')->path($buktiVideo->file_path);
 
-            if (!file_exists($path)) {
+            if (! file_exists($path)) {
                 $path = Storage::disk('public')->path($buktiVideo->file_path);
             }
 
@@ -369,7 +376,7 @@ class BuktiVideoController extends Controller
             return response()->file($path, [
                 'Content-Type' => $mimeType,
                 'Accept-Ranges' => 'bytes',
-                'Content-Disposition' => 'inline; filename="' . addslashes($buktiVideo->nama_file_asli ?: 'video.mp4') . '"',
+                'Content-Disposition' => 'inline; filename="'.addslashes($buktiVideo->nama_file_asli ?: 'video.mp4').'"',
                 'X-Content-Type-Options' => 'nosniff',
             ]);
         }

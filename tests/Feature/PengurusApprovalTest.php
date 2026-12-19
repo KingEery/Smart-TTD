@@ -15,7 +15,7 @@ class PengurusApprovalTest extends TestCase
     public function test_admin_menyetujui_pengurus_sebelum_siswa_memakai_token_sekolah(): void
     {
         Notification::fake();
-        $admin = User::factory()->petugas()->create();
+        $admin = User::factory()->admin()->create();
 
         $this->post(route('register.store'), [
             'account_type' => 'pengurus',
@@ -28,7 +28,7 @@ class PengurusApprovalTest extends TestCase
         ])->assertRedirect(route('verification.notice'));
 
         $pengurus = User::where('email', 'budi@example.test')->firstOrFail();
-        $this->assertSame('pengurus', $pengurus->role);
+        $this->assertSame('petugas', $pengurus->role);
         $this->assertNull($pengurus->school_id);
         $this->assertDatabaseCount('schools', 0);
 
@@ -41,7 +41,7 @@ class PengurusApprovalTest extends TestCase
         $this->post(route('admin.sekolah.store'))->assertRedirect(route('pengurus.pending'));
         $this->post(route('admin.pengurus.approve', $pengurus))->assertRedirect(route('pengurus.pending'));
 
-        $this->actingAs($admin)->get(route('dashboard.admin'))->assertOk()->assertSee('Approval Pengurus Sekolah');
+        $this->actingAs($admin)->get(route('dashboard.admin'))->assertOk()->assertSee('Approval Petugas Sekolah');
         $this->get(route('admin.pengurus.index'))->assertOk()->assertSee($pengurus->email);
         $this->post(route('admin.pengurus.approve', $pengurus))->assertRedirect(route('admin.pengurus.index'));
 
@@ -54,7 +54,7 @@ class PengurusApprovalTest extends TestCase
         $this->assertDatabaseCount('schools', 1);
 
         $this->actingAs($pengurus)->get(route('dashboard.pengurus'))->assertOk()->assertSee($school->kode_unik);
-        $this->get(route('dashboard.admin'))->assertForbidden();
+        $this->get(route('dashboard.admin'))->assertOk();
         $this->post(route('logout'));
 
         $student = [

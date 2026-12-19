@@ -10,6 +10,7 @@ class StudentController extends Controller
 {
     public function index(Request $request)
     {
+        abort_unless(Auth::user()->isAdmin() || Auth::user()->isSchoolOperator(), 403);
         $schoolId = Auth::user()->school_id;
         $status = $request->string('status')->toString();
         $search = trim($request->string('q')->toString());
@@ -35,6 +36,10 @@ class StudentController extends Controller
             ->paginate(15)
             ->withQueryString();
 
+        $studentGroups = $students->getCollection()->groupBy(
+            fn (User $student) => $student->school?->nama ?? 'Belum terhubung ke sekolah'
+        );
+
         $counts = User::query()
             ->where('role', 'remaja')
             ->when($schoolId, fn ($query) => $query->where('school_id', $schoolId))
@@ -42,7 +47,7 @@ class StudentController extends Controller
             ->groupBy('school_status')
             ->pluck('total', 'school_status');
 
-        return view('admin.siswa.index', compact('students', 'status', 'search', 'counts'));
+        return view('admin.siswa.index', compact('students', 'studentGroups', 'status', 'search', 'counts'));
     }
 
     public function approve(User $student)
@@ -78,7 +83,7 @@ class StudentController extends Controller
 
     private function authorizeStudent(User $student): void
     {
-        abort_unless(Auth::user()->canManageSchool(), 403);
+        abort_unless(Auth::user()->isSchoolOperator(), 403);
         abort_unless($student->isRemaja(), 404);
 
         $schoolId = Auth::user()->school_id;

@@ -7,11 +7,11 @@
 @if(auth()->user()->isAdmin())
 <div class="card" style="margin-bottom:18px;">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;">
-        <div><h2 class="section-title" style="margin-bottom:4px;">Approval Pengurus Sekolah</h2><p class="page-caption">Periksa pendaftaran pengurus dan buat token sekolah.</p></div>
-        <a href="{{ route('admin.pengurus.index') }}" class="btn btn-primary btn-sm">Buka Approval Pengurus &rarr;</a>
+        <div><h2 class="section-title" style="margin-bottom:4px;">Approval Petugas Sekolah</h2><p class="page-caption">Periksa pendaftaran petugas sekolah dan buat token sekolah.</p></div>
+        <a href="{{ route('admin.pengurus.index') }}" class="btn btn-primary btn-sm">Buka Approval Petugas Sekolah &rarr;</a>
     </div>
 </div>
-@elseif(auth()->user()->isPengurus() && auth()->user()->school)
+@elseif(auth()->user()->isSchoolOperator() && auth()->user()->school)
 <div class="card" style="margin-bottom:18px;"><h2 class="section-title">Token Sekolah</h2><p class="page-caption">Bagikan token ini kepada siswa saat mendaftar.</p><div style="font-size:30px;font-weight:800;letter-spacing:5px;color:var(--primary);">{{ auth()->user()->school->kode_unik }}</div></div>
 @endif
 
@@ -28,23 +28,29 @@
 
         <!-- Quick Action Buttons -->
         <div style="display:flex; gap:12px; flex-wrap:wrap; margin-top:14px;">
-            <a href="{{ route('admin.jadwal.create') }}" class="btn btn-primary">
+            <a href="{{ auth()->user()->isAdmin() ? route('admin.pengurus.index') : route('admin.siswa.index') }}" class="btn btn-primary">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
                     <line x1="12" y1="5" x2="12" y2="19"></line>
                     <line x1="5" y1="12" x2="19" y2="12"></line>
                 </svg>
-                Tambah Jadwal TTD Baru
+                {{ auth()->user()->isAdmin() ? 'Monitoring Petugas Sekolah' : 'Lihat Siswa' }}
             </a>
 
-            <a href="{{ route('admin.jadwal.index') }}" class="btn btn-outline">
+            <a href="{{ auth()->user()->isAdmin() ? route('admin.pengurus.index') : route('admin.siswa.index') }}" class="btn btn-outline">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
                     <line x1="16" y1="2" x2="16" y2="6"></line>
                     <line x1="8" y1="2" x2="8" y2="6"></line>
                     <line x1="3" y1="10" x2="21" y2="10"></line>
                 </svg>
-                Daftar Jadwal
+                {{ auth()->user()->isAdmin() ? 'Lihat Petugas Sekolah dan Siswa' : 'Daftar Siswa' }}
             </a>
+
+            @if(! auth()->user()->isAdmin())
+            <a href="{{ route('admin.bukti-video.index', ['status' => 'menunggu_verifikasi']) }}" class="btn btn-outline">
+                Verifikasi Bukti TTD
+            </a>
+            @endif
 
             @if(auth()->user()->isAdmin())
             <a href="{{ route('admin.edukasi.index') }}" class="btn btn-outline">
@@ -58,7 +64,7 @@
         </div>
     </div>
 
-    @if($pendingStudents > 0)
+    @if($pendingStudents > 0 && ! auth()->user()->isAdmin())
         <div class="info-box info-box-warning" style="margin-bottom:24px;">
             <div>
                 <strong>{{ $pendingStudents }} siswa menunggu verifikasi.</strong>
@@ -288,6 +294,7 @@
         </div>
     </div>
 
+    @if(auth()->user()->isSchoolOperator())
     <!-- Tabel Jadwal TTD Mendatang -->
     <div class="card">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:18px; flex-wrap:wrap; gap:12px;">
@@ -301,8 +308,8 @@
                 Jadwal TTD Berikutnya
             </h2>
             <div style="display:flex; gap:8px;">
-                <a href="{{ route('admin.jadwal.create') }}" class="btn btn-primary btn-sm">
-                    + Tambah Jadwal
+                <a href="{{ route('admin.jadwal.index') }}" class="btn btn-primary btn-sm">
+                    Kelola Jadwal
                 </a>
                 <a href="{{ route('admin.jadwal.index') }}" class="btn btn-secondary btn-sm">
                     Kelola Semua Jadwal &rarr;
@@ -354,12 +361,12 @@
                 
                 <h3 style="font-size:16px; font-weight:700; color:#12211C; margin-bottom:4px;">Belum ada jadwal TTD mendatang</h3>
                 <p style="font-size:13px; margin-bottom:14px;">Silakan buat jadwal baru agar remaja putri dapat mengunggah bukti konsumsi.</p>
-                <a href="{{ route('admin.jadwal.create') }}" class="btn btn-primary btn-sm">
-                    Buat Jadwal Baru
+                <a href="{{ auth()->user()->isAdmin() ? route('admin.pengurus.index') : route('admin.siswa.index') }}" class="btn btn-primary btn-sm">
+                    {{ auth()->user()->isAdmin() ? 'Buka Monitoring Petugas Sekolah' : 'Buka Daftar Siswa' }}
                 </a>
             </div>
         @endif
     </div>
+    @endif
 @endsection
-
 

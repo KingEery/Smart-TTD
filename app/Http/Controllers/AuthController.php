@@ -7,6 +7,7 @@ use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Password as PasswordBroker;
 use Illuminate\Validation\Rules\Password;
 
 class AuthController extends Controller
@@ -105,7 +106,7 @@ class AuthController extends Controller
             'sekolah' => $validated['school_name'],
             'pengurus_school_address' => $validated['school_address'] ?? null,
         ]);
-        $user->forceFill(['role' => 'pengurus'])->save();
+        $user->forceFill(['role' => 'petugas'])->save();
 
         try {
             $user->sendEmailVerificationNotification();
@@ -124,6 +125,54 @@ class AuthController extends Controller
     public function showLogin()
     {
         return view('auth.login');
+    }
+
+    public function showForgotPassword()
+    {
+        return view('auth.forgot-password');
+    }
+
+    public function sendResetLink(Request $request)
+    {
+        $validated = $request->validate(['email' => 'required|email']);
+
+        $status = PasswordBroker::sendResetLink($validated);
+
+        if ($status === PasswordBroker::RESET_LINK_SENT) {
+            return back()->with('status', 'Link reset password sudah dikirim ke email kamu.');
+        }
+
+        return back()->withErrors(['email' => 'Email tersebut belum terdaftar.']);
+    }
+
+    public function showResetPassword(string $token)
+    {
+        return view('auth.reset-password', [
+            'token' => $token,
+            'email' => request()->string('email')->toString(),
+        ]);
+    }
+
+    public function resetPassword(Request $request)
+    {
+        $validated = $request->validate([
+            'token' => 'required',
+            'email' => 'required|email',
+            'password' => ['required', 'confirmed', Password::min(8)],
+        ]);
+
+        $status = PasswordBroker::reset(
+            $validated,
+            function (User $user, string $password): void {
+                $user->forceFill(['password' => $password])->save();
+            }
+        );
+
+        if ($status === PasswordBroker::PASSWORD_RESET) {
+            return redirect()->route('login')->with('status', 'Password berhasil diubah. Silakan login.');
+        }
+
+        return back()->withErrors(['email' => 'Link reset password tidak valid atau sudah kedaluwarsa.']);
     }
 
     // Proses login
@@ -149,7 +198,7 @@ class AuthController extends Controller
 
         if (! $user->hasVerifiedEmail()) {
             // Akun petugas dibuat manual oleh pengelola dan dianggap tepercaya.
-            if ($user->isAdmin()) {
+            if ($user->isAdmin() || $user->isSchoolOperator()) {
                 $user->forceFill(['email_verified_at' => now()])->save();
             } else {
                 return redirect()->route('verification.notice');
@@ -160,11 +209,11 @@ class AuthController extends Controller
             return redirect()->route('dashboard.admin');
         }
 
-        if ($user->isPetugas()) {
-            return redirect()->route('dashboard.petugas');
+        if ($user->isSchoolOperator()) {
+            return redirect()->route('dashboard.admin');
         }
 
-        if ($user->isPengurus()) {
+        if ($user->isPetugas()) {
             return redirect()->route($user->dashboardRoute());
         }
 

@@ -16,7 +16,7 @@ class EnsureSchoolApproved
     {
         $user = $request->user();
 
-        if ($user?->isPengurus() && ! $user->canManageSchool()) {
+        if ($user?->isPetugas() && ! $user->canManageSchool()) {
             return redirect()->route('pengurus.pending');
         }
 

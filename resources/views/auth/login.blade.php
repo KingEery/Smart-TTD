@@ -56,6 +56,7 @@
                 required
                 autofocus
             >
+            <div style="margin-top:8px; text-align:right;"><a href="{{ route('password.request') }}">Lupa password?</a></div>
         </div>
 
         <div class="form-group">

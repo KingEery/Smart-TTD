@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\BuktiVideo;
 use App\Models\JadwalTtd;
 use App\Models\KonsumsiTtd;
+use App\Models\School;
 use App\Models\User;
 use App\Notifications\BuktiVideoDiterima;
 use App\Notifications\HasilVerifikasiBukti;
@@ -206,6 +207,76 @@ class BuktiVideoTest extends TestCase
             HasilVerifikasiBukti::class,
             fn (HasilVerifikasiBukti $notification) => $notification->hasil === 'terverifikasi'
         );
+    }
+
+    public function test_petugas_sekolah_bisa_memverifikasi_bukti_siswanya_sendiri(): void
+    {
+        Notification::fake();
+
+        $school = School::factory()->create();
+        $petugasSekolah = User::factory()->create([
+            'role' => 'pengurus',
+            'pengurus_status' => 'disetujui',
+            'school_id' => $school->id,
+            'school_status' => 'disetujui',
+            'email_verified_at' => now(),
+        ]);
+        $siswa = User::factory()->create([
+            'school_id' => $school->id,
+            'school_status' => 'disetujui',
+        ]);
+        $jadwal = JadwalTtd::create([
+            'tanggal_jadwal' => today(),
+            'jam_jadwal' => now()->format('H:i'),
+            'keterangan' => 'Jadwal sekolah',
+            'is_active' => true,
+            'created_by' => $petugasSekolah->id,
+            'school_id' => $school->id,
+        ]);
+        $konsumsi = KonsumsiTtd::create([
+            'user_id' => $siswa->id,
+            'jadwal_ttd_id' => $jadwal->id,
+            'tanggal_konsumsi' => $jadwal->tanggal_jadwal,
+            'status_konsumsi' => 'tidak_diketahui',
+        ]);
+        $video = BuktiVideo::create([
+            'user_id' => $siswa->id,
+            'konsumsi_ttd_id' => $konsumsi->id,
+            'link_drive' => 'https://drive.google.com/file/d/school-proof/view',
+            'status_verifikasi' => 'menunggu_verifikasi',
+        ]);
+
+        $this->actingAs($petugasSekolah)
+            ->post(route('admin.bukti-video.verify', $video), [
+                'hasil' => 'terverifikasi',
+            ])
+            ->assertRedirect(route('admin.bukti-video.index'));
+
+        $this->assertDatabaseHas('bukti_video', [
+            'id' => $video->id,
+            'status_verifikasi' => 'terverifikasi',
+        ]);
+        $this->assertDatabaseHas('konsumsi_ttd', [
+            'id' => $konsumsi->id,
+            'status_konsumsi' => 'sudah',
+        ]);
+    }
+
+    public function test_pengurus_sekolah_bisa_membuka_daftar_bukti_verifikasi(): void
+    {
+        $school = School::factory()->create();
+        $petugasSekolah = User::factory()->create([
+            'role' => 'pengurus',
+            'pengurus_status' => 'disetujui',
+            'school_id' => $school->id,
+            'school_status' => 'disetujui',
+            'email_verified_at' => now(),
+        ]);
+
+        $this->actingAs($petugasSekolah)
+            ->get(route('admin.bukti-video.index'))
+            ->assertOk()
+            ->assertSee('Verifikasi Bukti Konsumsi TTD');
     }
 
     public function test_permintaan_kirim_ulang_wajib_menyertakan_catatan(): void

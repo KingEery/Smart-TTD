@@ -10,5 +10,10 @@
     <a href="{{ route('admin.bukti-video.index') }}" class="btn btn-primary">
         Buka Bukti Menunggu Verifikasi ({{ $menungguVerifikasi }})
     </a>
+    <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:14px;">
+        <a href="{{ route('admin.jadwal.create') }}" class="btn btn-outline">Buat Jadwal TTD</a>
+        <a href="{{ route('admin.siswa.index') }}" class="btn btn-outline">Lihat Siswa Sekolah</a>
+        <a href="{{ route('admin.sekolah.edit') }}" class="btn btn-outline">Lihat Kode Sekolah</a>
+    </div>
 </div>
 @endsection

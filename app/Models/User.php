@@ -129,7 +129,7 @@ class User extends Authenticatable implements MustVerifyEmail
 
     public function isPetugas(): bool
     {
-        return $this->role === 'petugas';
+        return $this->role === 'petugas' || $this->role === 'pengurus';
     }
 
     public function isAdmin(): bool
@@ -142,17 +142,23 @@ class User extends Authenticatable implements MustVerifyEmail
         return $this->role === 'pengurus';
     }
 
+    public function isSchoolOperator(): bool
+    {
+        return $this->isPetugas()
+            && ! in_array($this->pengurus_status, ['menunggu', 'ditolak'], true);
+    }
+
     public function canManageSchool(): bool
     {
-        return $this->isAdmin() || ($this->isPengurus() && $this->pengurus_status === 'disetujui' && $this->hasSchool());
+        return $this->isAdmin() || $this->isSchoolOperator();
     }
 
     public function dashboardRoute(): string
     {
         return match ($this->role) {
             'admin' => 'dashboard.admin',
-            'petugas' => 'dashboard.petugas',
-            'pengurus' => $this->canManageSchool() ? 'dashboard.pengurus' : 'pengurus.pending',
+            'petugas' => $this->pengurus_status === 'menunggu' ? 'pengurus.pending' : 'dashboard.admin',
+            'pengurus' => $this->canManageSchool() ? 'dashboard.admin' : 'pengurus.pending',
             default => 'dashboard.remaja',
         };
     }

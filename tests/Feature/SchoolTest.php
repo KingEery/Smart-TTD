@@ -112,6 +112,29 @@ class SchoolTest extends TestCase
         $this->assertSame('ditolak', $siswa->fresh()->school_status);
     }
 
+    public function test_pengurus_yang_sudah_disetujui_bisa_memverifikasi_siswa_sekolahnya_seperti_petugas(): void
+    {
+        $school = School::factory()->create();
+        $pengurus = User::factory()->create([
+            'role' => 'pengurus',
+            'pengurus_status' => 'disetujui',
+            'school_id' => $school->id,
+            'school_status' => 'disetujui',
+            'email_verified_at' => now(),
+        ]);
+        $siswa = User::factory()->create([
+            'school_id' => $school->id,
+            'school_status' => 'menunggu',
+        ]);
+
+        $this->actingAs($pengurus)
+            ->post(route('admin.siswa.approve', $siswa))
+            ->assertRedirect();
+
+        $this->assertSame('disetujui', $siswa->fresh()->school_status);
+        $this->assertSame($pengurus->id, $siswa->fresh()->school_verified_by);
+    }
+
     public function test_petugas_tidak_bisa_menyetujui_siswa_sekolah_lain(): void
     {
         $sekolahA = School::factory()->create();
@@ -125,6 +148,21 @@ class SchoolTest extends TestCase
         $this->actingAs($petugasA)
             ->post(route('admin.siswa.approve', $siswaB))
             ->assertForbidden();
+    }
+
+    public function test_admin_dapat_melihat_siswa_dari_semua_sekolah(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $sekolahA = School::factory()->create(['nama' => 'SMA A']);
+        $sekolahB = School::factory()->create(['nama' => 'SMA B']);
+        User::factory()->create(['school_id' => $sekolahA->id, 'school_status' => 'disetujui']);
+        User::factory()->create(['school_id' => $sekolahB->id, 'school_status' => 'disetujui']);
+
+        $this->actingAs($admin)
+            ->get(route('admin.siswa.index'))
+            ->assertOk()
+            ->assertSee('SMA A')
+            ->assertSee('SMA B');
     }
 
     public function test_siswa_menunggu_verifikasi_tidak_bisa_membuka_jadwal(): void

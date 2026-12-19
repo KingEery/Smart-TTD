@@ -41,6 +41,19 @@ Route::middleware('guest')->group(function () {
     Route::post('/login', [AuthController::class, 'login'])
         ->middleware('throttle:5,1')
         ->name('login.process');
+
+    Route::get('/forgot-password', [AuthController::class, 'showForgotPassword'])
+        ->name('password.request');
+
+    Route::post('/forgot-password', [AuthController::class, 'sendResetLink'])
+        ->middleware('throttle:5,1')
+        ->name('password.email');
+
+    Route::get('/reset-password/{token}', [AuthController::class, 'showResetPassword'])
+        ->name('password.reset');
+
+    Route::post('/reset-password', [AuthController::class, 'resetPassword'])
+        ->name('password.update');
 });
 
 // Semua halaman yang membutuhkan login
@@ -78,13 +91,13 @@ Route::middleware('auth')->group(function () {
         ->name('verification.send');
 
     Route::get('/pengurus/menunggu', [PengurusController::class, 'pending'])
-        ->middleware('role:pengurus')
+        ->middleware('role:petugas,pengurus')
         ->name('pengurus.pending');
 
     // Fitur aplikasi hanya tersedia untuk email yang sudah terverifikasi.
     Route::middleware('verified')->group(function () {
 
-        Route::middleware('role:pengurus')->group(function () {
+        Route::middleware('role:petugas,pengurus')->group(function () {
             Route::get('/dashboard/pengurus', [DashboardController::class, 'admin'])
                 ->middleware('school.approved')
                 ->name('dashboard.pengurus');
@@ -128,38 +141,18 @@ Route::middleware('auth')->group(function () {
 
         // Dashboard admin untuk manajemen aplikasi
         Route::get('/dashboard/admin', [DashboardController::class, 'admin'])
-            ->middleware('role:admin')
+            ->middleware(['role:admin,petugas,pengurus', 'school.approved'])
             ->name('dashboard.admin');
 
         Route::get('/dashboard/petugas', [DashboardController::class, 'petugas'])
             ->middleware('role:petugas')
             ->name('dashboard.petugas');
 
-        Route::middleware(['role:admin,pengurus', 'school.approved'])->group(function () {
-            // Fitur admin
+        Route::middleware(['role:admin,petugas,pengurus', 'school.approved'])->group(function () {
+            // Fitur admin dan petugas sekolah.
             Route::prefix('admin')->name('admin.')->group(function () {
-
-                // Jadwal
-                Route::get('/jadwal', [JadwalTtdController::class, 'index'])
-                    ->name('jadwal.index');
-
-                Route::get('/jadwal/tambah', [JadwalTtdController::class, 'create'])
-                    ->name('jadwal.create');
-
-                Route::post('/jadwal', [JadwalTtdController::class, 'store'])
-                    ->name('jadwal.store');
-
-                Route::get('/jadwal/{jadwal}/edit', [JadwalTtdController::class, 'edit'])
-                    ->name('jadwal.edit');
-
-                Route::put('/jadwal/{jadwal}', [JadwalTtdController::class, 'update'])
-                    ->name('jadwal.update');
-
-                Route::delete('/jadwal/{jadwal}', [JadwalTtdController::class, 'destroy'])
-                    ->name('jadwal.destroy');
-
                 // Edukasi publik dikelola admin Smart TTD.
-                Route::middleware('role:admin')->group(function () {
+                Route::middleware('role:admin,petugas')->group(function () {
                     Route::get('/edukasi', [EdukasiController::class, 'adminIndex'])
                         ->name('edukasi.index');
 
@@ -179,30 +172,8 @@ Route::middleware('auth')->group(function () {
                         ->name('edukasi.destroy');
                 });
 
-                // Sekolah & siswa
-                Route::get('/sekolah', [SchoolController::class, 'edit'])
-                    ->name('sekolah.edit');
-
-                Route::post('/sekolah', [SchoolController::class, 'store'])
-                    ->name('sekolah.store');
-
-                Route::put('/sekolah/{school}', [SchoolController::class, 'update'])
-                    ->name('sekolah.update');
-
-                Route::post('/sekolah/{school}/token', [SchoolController::class, 'regenerateToken'])
-                    ->name('sekolah.token');
-
-                Route::post('/sekolah/{school}/toggle', [SchoolController::class, 'toggleActive'])
-                    ->name('sekolah.toggle');
-
                 Route::get('/siswa', [StudentController::class, 'index'])
                     ->name('siswa.index');
-
-                Route::post('/siswa/{student}/approve', [StudentController::class, 'approve'])
-                    ->name('siswa.approve');
-
-                Route::post('/siswa/{student}/reject', [StudentController::class, 'reject'])
-                    ->name('siswa.reject');
 
                 Route::get('/pengurus', [PengurusController::class, 'index'])
                     ->middleware('role:admin')
@@ -218,7 +189,25 @@ Route::middleware('auth')->group(function () {
             });
         });
 
-        Route::middleware('role:petugas')->prefix('admin')->name('admin.')->group(function () {
+        Route::middleware(['role:petugas,pengurus', 'school.approved'])->prefix('admin')->name('admin.')->group(function () {
+            Route::get('/jadwal', [JadwalTtdController::class, 'index'])->name('jadwal.index');
+            Route::get('/jadwal/tambah', [JadwalTtdController::class, 'create'])->name('jadwal.create');
+            Route::post('/jadwal', [JadwalTtdController::class, 'store'])->name('jadwal.store');
+            Route::get('/jadwal/{jadwal}/edit', [JadwalTtdController::class, 'edit'])->name('jadwal.edit');
+            Route::put('/jadwal/{jadwal}', [JadwalTtdController::class, 'update'])->name('jadwal.update');
+            Route::delete('/jadwal/{jadwal}', [JadwalTtdController::class, 'destroy'])->name('jadwal.destroy');
+
+            Route::get('/sekolah', [SchoolController::class, 'edit'])->name('sekolah.edit');
+            Route::post('/sekolah', [SchoolController::class, 'store'])->name('sekolah.store');
+            Route::put('/sekolah/{school}', [SchoolController::class, 'update'])->name('sekolah.update');
+            Route::post('/sekolah/{school}/token', [SchoolController::class, 'regenerateToken'])->name('sekolah.token');
+            Route::post('/sekolah/{school}/toggle', [SchoolController::class, 'toggleActive'])->name('sekolah.toggle');
+
+            Route::post('/siswa/{student}/approve', [StudentController::class, 'approve'])->name('siswa.approve');
+            Route::post('/siswa/{student}/reject', [StudentController::class, 'reject'])->name('siswa.reject');
+        });
+
+        Route::middleware('role:petugas,pengurus')->prefix('admin')->name('admin.')->group(function () {
             Route::get('/bukti-video', [BuktiVideoController::class, 'adminIndex'])
                 ->name('bukti-video.index');
 

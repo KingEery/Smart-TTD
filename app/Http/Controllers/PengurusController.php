@@ -21,7 +21,7 @@ class PengurusController extends Controller
         }
 
         if ($user->canManageSchool()) {
-            return redirect()->route('dashboard.pengurus');
+            return redirect()->route('dashboard.admin');
         }
 
         return view('pengurus.pending', ['ditolak' => $user->pengurus_status === 'ditolak']);
@@ -30,8 +30,8 @@ class PengurusController extends Controller
     public function index(): View
     {
         $pengurus = User::query()
-            ->where('role', 'pengurus')
-            ->where('pengurus_status', 'menunggu')
+            ->where('pengurus_status', '!=', null)
+            ->with(['school.students'])
             ->latest()
             ->paginate(15);
 
@@ -40,7 +40,7 @@ class PengurusController extends Controller
 
     public function approve(User $user): RedirectResponse
     {
-        abort_unless($user->isPengurus() && $user->pengurus_status === 'menunggu', 404);
+        abort_unless($user->isPetugas() && $user->pengurus_status === 'menunggu', 404);
 
         DB::transaction(function () use ($user): void {
             $school = School::create([
@@ -68,7 +68,7 @@ class PengurusController extends Controller
 
     public function reject(User $user): RedirectResponse
     {
-        abort_unless($user->isPengurus() && $user->pengurus_status === 'menunggu', 404);
+        abort_unless($user->isPetugas() && $user->pengurus_status === 'menunggu', 404);
 
         $user->forceFill(['pengurus_status' => 'ditolak'])->save();
 

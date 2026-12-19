@@ -2208,13 +2208,8 @@
                                     </a>
                                 </li>
                                 <li>
-                                    <a href="{{ route('admin.siswa.index') }}" class="nav-link {{ request()->routeIs('admin.siswa.*') ? 'active' : '' }}" aria-current="{{ request()->routeIs('admin.siswa.*') ? 'page' : 'false' }}">
-                                        Siswa
-                                    </a>
-                                </li>
-                                <li>
-                                    <a href="{{ route('admin.jadwal.index') }}" class="nav-link {{ request()->routeIs('admin.jadwal.*') ? 'active' : '' }}" aria-current="{{ request()->routeIs('admin.jadwal.*') ? 'page' : 'false' }}">
-                                        Jadwal
+                                    <a href="{{ route('admin.pengurus.index') }}" class="nav-link {{ request()->routeIs('admin.pengurus.*') ? 'active' : '' }}" aria-current="{{ request()->routeIs('admin.pengurus.*') ? 'page' : 'false' }}">
+                                        Monitoring Petugas Sekolah
                                     </a>
                                 </li>
                                 <li>
@@ -2223,26 +2218,13 @@
                                     </a>
                                 </li>
                                 <li>
-                                    <a href="{{ route('admin.pengurus.index') }}" class="nav-link {{ request()->routeIs('admin.pengurus.*') ? 'active' : '' }}" aria-current="{{ request()->routeIs('admin.pengurus.*') ? 'page' : 'false' }}">
-                                        Approval
-                                    </a>
-                                </li>
-                                <li>
-                                    <a href="{{ route('admin.sekolah.edit') }}" class="nav-link {{ request()->routeIs('admin.sekolah.*') ? 'active' : '' }}" aria-current="{{ request()->routeIs('admin.sekolah.*') ? 'page' : 'false' }}">
-                                        Sekolah
-                                    </a>
-                                </li>
-                                <li>
                                     <a href="{{ route('profil.edit') }}" class="nav-link {{ request()->routeIs('profil.*') ? 'active' : '' }}" aria-current="{{ request()->routeIs('profil.*') ? 'page' : 'false' }}">
                                         Profil
                                     </a>
                                 </li>
-                            @elseif(auth()->user()->isPetugas())
-                                <li><a href="{{ route('dashboard.petugas') }}" class="nav-link {{ request()->routeIs('dashboard.petugas') ? 'active' : '' }}">Dashboard</a></li>
+                            @elseif(auth()->user()->isSchoolOperator())
+                                <li><a href="{{ route('dashboard.admin') }}" class="nav-link {{ request()->routeIs('dashboard.admin') ? 'active' : '' }}">Dashboard</a></li>
                                 <li><a href="{{ route('admin.bukti-video.index') }}" class="nav-link {{ request()->routeIs('admin.bukti-video.*') ? 'active' : '' }}">Bukti</a></li>
-                                <li><a href="{{ route('profil.edit') }}" class="nav-link {{ request()->routeIs('profil.*') ? 'active' : '' }}">Profil</a></li>
-                            @elseif(auth()->user()->isPengurus() && auth()->user()->canManageSchool())
-                                <li><a href="{{ route('dashboard.pengurus') }}" class="nav-link {{ request()->routeIs('dashboard.pengurus') ? 'active' : '' }}">Dashboard</a></li>
                                 <li><a href="{{ route('admin.siswa.index') }}" class="nav-link {{ request()->routeIs('admin.siswa.*') ? 'active' : '' }}">Siswa</a></li>
                                 <li><a href="{{ route('admin.jadwal.index') }}" class="nav-link {{ request()->routeIs('admin.jadwal.*') ? 'active' : '' }}">Jadwal</a></li>
                                 <li><a href="{{ route('admin.sekolah.edit') }}" class="nav-link {{ request()->routeIs('admin.sekolah.*') ? 'active' : '' }}">Sekolah</a></li>
@@ -2285,8 +2267,8 @@
                     <!-- User Pill Badge -->
                     <a href="{{ route('profil.edit') }}" class="user-pill" aria-label="Buka profil saya">
                         <span class="user-name" style="font-weight: 700; color: #12211C;">{{ auth()->user()->name }}</span>
-                        <span class="user-role-tag {{ auth()->user()->role === 'petugas' ? 'role-petugas' : '' }}">
-                            {{ auth()->user()->isAdmin() ? 'Admin' : (auth()->user()->isPetugas() ? 'Petugas' : (auth()->user()->isPengurus() ? 'Pengurus' : 'Remaja')) }}
+                        <span class="user-role-tag {{ auth()->user()->isSchoolOperator() ? 'role-petugas' : '' }}">
+                            {{ auth()->user()->isAdmin() ? 'Admin' : (auth()->user()->isSchoolOperator() ? 'Petugas Sekolah' : 'Remaja') }}
                         </span>
                     </a>
                     <!-- Logout Button -->

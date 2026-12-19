@@ -14,9 +14,17 @@ class DashboardController extends Controller
 {
     public function petugas()
     {
-        abort_unless(Auth::user()->isPetugas(), 403);
+        abort_unless(Auth::user()->isSchoolOperator(), 403);
 
-        $menungguVerifikasi = BuktiVideo::where('status_verifikasi', 'menunggu_verifikasi')->count();
+        $schoolId = Auth::user()->school_id;
+
+        $menungguVerifikasi = BuktiVideo::query()
+            ->where('status_verifikasi', 'menunggu_verifikasi')
+            ->when($schoolId, fn ($query) => $query->whereHas(
+                'user',
+                fn ($user) => $user->where('school_id', $schoolId)
+            ))
+            ->count();
 
         return view('petugas.dashboard', compact('menungguVerifikasi'));
     }
@@ -26,7 +34,7 @@ class DashboardController extends Controller
      */
     public function admin()
     {
-        abort_unless(Auth::user()->canManageSchool(), 403);
+        abort_unless(Auth::user()->isAdmin() || Auth::user()->isSchoolOperator(), 403);
         $schoolId = Auth::user()->school_id;
 
         // Statistik keseluruhan, dibatasi ke sekolah petugas jika ada.

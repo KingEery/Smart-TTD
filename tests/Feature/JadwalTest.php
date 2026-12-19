@@ -26,6 +26,25 @@ class JadwalTest extends TestCase
         $this->assertDatabaseCount('jadwal_ttd', 0);
     }
 
+    public function test_admin_tidak_memiliki_akses_membuat_jadwal(): void
+    {
+        $admin = User::factory()->admin()->create();
+
+        $this->actingAs($admin)
+            ->get(route('admin.jadwal.create'))
+            ->assertForbidden();
+
+        $this->actingAs($admin)
+            ->post(route('admin.jadwal.store'), [
+                'tanggal_jadwal' => today()->addDay()->toDateString(),
+                'jam_jadwal' => '10:00',
+                'is_active' => '1',
+            ])
+            ->assertForbidden();
+
+        $this->assertDatabaseCount('jadwal_ttd', 0);
+    }
+
     public function test_perubahan_waktu_jadwal_mereset_penanda_pengingat(): void
     {
         $petugas = User::factory()->petugas()->create();

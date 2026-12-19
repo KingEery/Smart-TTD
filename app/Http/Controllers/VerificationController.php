@@ -16,7 +16,7 @@ class VerificationController extends Controller
     {
         $user = $request->user();
 
-        if (! $user->hasVerifiedEmail() && ($user->isAdmin() || $user->isPetugas())) {
+        if (! $user->hasVerifiedEmail() && ($user->isAdmin() || $user->isSchoolOperator())) {
             // Akun petugas dibuat manual dan dianggap tepercaya.
             $user->forceFill(['email_verified_at' => now()])->save();
         }

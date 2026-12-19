@@ -14,6 +14,7 @@ class JadwalTtdController extends Controller
     public function index()
     {
         $schoolId = Auth::user()->school_id;
+        abort_unless(Auth::user()->isSchoolOperator(), 403);
 
         $jadwals = JadwalTtd::query()
             ->when($schoolId, fn ($query) => $query->where('school_id', $schoolId))
@@ -27,12 +28,16 @@ class JadwalTtdController extends Controller
     // Menampilkan form tambah jadwal
     public function create()
     {
+        abort_unless(Auth::user()->isSchoolOperator(), 403);
+
         return view('admin.jadwal.create');
     }
 
     // Menyimpan jadwal baru
     public function store(Request $request)
     {
+        abort_unless(Auth::user()->isSchoolOperator(), 403);
+
         $validated = $request->validate([
             'tanggal_jadwal' => 'required|date|after_or_equal:today',
             'jam_jadwal' => 'required|date_format:H:i',
@@ -146,6 +151,8 @@ class JadwalTtdController extends Controller
     {
         $schoolId = Auth::user()->school_id;
 
+        abort_unless(Auth::user()->isSchoolOperator(), 403);
         abort_if($schoolId && $jadwal->school_id !== $schoolId, 403);
+        abort_if(! $schoolId && $jadwal->school_id !== null, 403);
     }
 }

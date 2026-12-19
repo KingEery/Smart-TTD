@@ -13,9 +13,9 @@
                 <path d="M11 7h2v3h3v2h-3v3h-2v-3H8v-2h3V7z" fill="#ffffff"/>
             </svg>
         </div>
-        <span class="kicker" style="justify-content:center; margin-bottom:8px;">Pendaftaran {{ $type === 'pengurus' ? 'Pengurus' : 'Siswa' }}</span>
+        <span class="kicker" style="justify-content:center; margin-bottom:8px;">Pendaftaran {{ $type === 'pengurus' ? 'Petugas Sekolah' : 'Siswa' }}</span>
         <h1 style="margin-bottom:6px;">
-            {{ $type === 'pengurus' ? 'Daftar sebagai pengurus sekolah' : 'Buat akun peserta' }}
+            {{ $type === 'pengurus' ? 'Daftar sebagai petugas sekolah' : 'Buat akun peserta' }}
         </h1>
         <p style="font-size:14px; color:var(--text-muted);">
             Bergabunglah untuk memulai kebiasaan sehat minum Tablet Tambah Darah teratur!
@@ -28,7 +28,7 @@
             <line x1="12" y1="16" x2="12" y2="12"></line>
             <line x1="12" y1="8" x2="12.01" y2="8"></line>
         </svg>
-        <div>{{ $type === 'pengurus' ? 'Pendaftaran pengurus akan diperiksa admin. Setelah disetujui, kamu mendapatkan token sekolah untuk dibagikan kepada siswa.' : 'Gunakan token sekolah dari pengurus agar akunmu berada di bawah naungan sekolah yang benar.' }}</div>
+        <div>{{ $type === 'pengurus' ? 'Pendaftaran petugas sekolah akan diperiksa admin. Setelah disetujui, kamu mendapatkan token sekolah untuk dibagikan kepada siswa.' : 'Gunakan token sekolah dari petugas sekolah agar akunmu berada di bawah naungan sekolah yang benar.' }}</div>
     </div>
 
     @if($errors->any())
@@ -110,7 +110,7 @@
                 required
                 style="text-transform:uppercase;"
             >
-            <p class="form-hint">Masukkan token sekolah dari pengurus yang sudah disetujui admin Smart TTD.</p>
+            <p class="form-hint">Masukkan token sekolah dari petugas sekolah yang sudah disetujui admin Smart TTD.</p>
         </div>
         @endif
 
@@ -156,8 +156,8 @@
 
     <div style="text-align:center; margin-top:24px; padding-top:20px; border-top:1px solid var(--border-soft); font-size:14px; color:#40544B;">
         @if($type !== 'pengurus')
-            Ingin mendaftar sebagai pengurus sekolah?
-            <a href="{{ route('register.pengurus') }}" style="color:var(--primary); font-weight:700; text-decoration:none; margin-left:4px;">Daftar pengurus</a><br><br>
+            Ingin mendaftar sebagai petugas sekolah?
+            <a href="{{ route('register.pengurus') }}" style="color:var(--primary); font-weight:700; text-decoration:none; margin-left:4px;">Daftar petugas sekolah</a><br><br>
         @endif
         Sudah memiliki akun?
         <a href="{{ route('login') }}" style="color:var(--primary); font-weight:700; text-decoration:none; margin-left:4px;">

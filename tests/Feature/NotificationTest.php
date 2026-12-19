@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\BuktiVideo;
 use App\Models\JadwalTtd;
 use App\Models\KonsumsiTtd;
+use App\Models\School;
 use App\Models\User;
 use App\Notifications\BuktiVideoDiterima;
 use App\Notifications\HasilVerifikasiBukti;
@@ -71,6 +72,30 @@ class NotificationTest extends TestCase
 
         Notification::assertNothingSent();
         $this->assertNull($jadwal->fresh()->reminder_sent_at);
+    }
+
+    public function test_pengingat_hanya_dikirim_ke_siswa_dari_sekolah_jadwal(): void
+    {
+        Carbon::setTestNow('2026-12-06 18:00:00');
+
+        $sekolahA = School::factory()->create();
+        $sekolahB = School::factory()->create();
+        $remajaA = User::factory()->create(['school_id' => $sekolahA->id]);
+        $remajaB = User::factory()->create(['school_id' => $sekolahB->id]);
+        $jadwal = JadwalTtd::create([
+            'tanggal_jadwal' => today()->addDay()->toDateString(),
+            'jam_jadwal' => '10:00',
+            'is_active' => true,
+            'school_id' => $sekolahA->id,
+        ]);
+
+        Notification::fake();
+
+        $this->artisan('ttd:kirim-pengingat')->assertSuccessful();
+
+        Notification::assertSentTo($remajaA, JadwalTtdReminder::class);
+        Notification::assertNotSentTo($remajaB, JadwalTtdReminder::class);
+        $this->assertNotNull($jadwal->fresh()->reminder_sent_at);
     }
 
     public function test_opsi_force_mengirim_ulang_pengingat_yang_sudah_ditandai(): void

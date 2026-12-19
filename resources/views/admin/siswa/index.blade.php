@@ -9,14 +9,18 @@
             <div>
                 <span class="kicker">Verifikasi siswa</span>
                 <h1 class="section-title" style="margin-bottom:4px;">Siswa sekolah</h1>
-                <p class="page-caption" style="margin-bottom:0;">
-                    Setujui siswa yang memakai kode sekolahmu. Sebelum disetujui, fitur jadwal dan bukti mereka terkunci.
+                    <p class="page-caption" style="margin-bottom:0;">
+                    @if(auth()->user()->isAdmin())
+                        Ringkasan seluruh siswa yang terdaftar, dikelompokkan berdasarkan sekolah.
+                    @else
+                        Setujui siswa yang memakai kode sekolahmu. Sebelum disetujui, fitur jadwal dan bukti mereka terkunci.
+                    @endif
                 </p>
             </div>
 
-            <a href="{{ route('admin.sekolah.edit') }}" class="btn btn-outline btn-sm">
-                Lihat kode sekolah
-            </a>
+            @if(auth()->user()->isSchoolOperator())
+                <a href="{{ route('admin.sekolah.edit') }}" class="btn btn-outline btn-sm">Lihat kode sekolah</a>
+            @endif
         </div>
 
         <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:18px;">
@@ -47,6 +51,8 @@
             @endif
         </form>
 
+        @foreach($studentGroups as $schoolName => $schoolStudents)
+            <h2 class="section-title" style="font-size:18px; margin:22px 0 12px;">{{ $schoolName }}</h2>
         <div class="table-responsive">
             <table>
                 <thead>
@@ -59,7 +65,7 @@
                     </tr>
                 </thead>
                 <tbody>
-                    @forelse($students as $student)
+                    @foreach($schoolStudents as $student)
                         <tr>
                             <td>
                                 <strong>{{ $student->name }}</strong>
@@ -82,6 +88,7 @@
                                 <span class="badge {{ $badge }}">{{ $student->schoolStatusLabel() }}</span>
                             </td>
                             <td style="text-align:right; white-space:nowrap;">
+                                @if(auth()->user()->isSchoolOperator())
                                 @if($student->school_status !== 'disetujui')
                                     <form action="{{ route('admin.siswa.approve', $student) }}" method="POST" style="display:inline;">
                                         @csrf
@@ -100,18 +107,18 @@
                                         <button type="submit" class="btn btn-secondary btn-sm" @disabled(! $student->school_id)>Setujui</button>
                                     </form>
                                 @endif
+                                @endif
                             </td>
                         </tr>
-                    @empty
-                        <tr>
-                            <td colspan="5" style="text-align:center; padding:36px; color:var(--muted);">
-                                <strong>Belum ada siswa yang cocok.</strong>
-                            </td>
-                        </tr>
-                    @endforelse
+                    @endforeach
                 </tbody>
             </table>
         </div>
+        @endforeach
+
+        @if($studentGroups->isEmpty())
+            <div style="text-align:center; padding:36px; color:var(--muted);"><strong>Belum ada siswa yang cocok.</strong></div>
+        @endif
 
         <div style="margin-top:20px;">
             {{ $students->links() }}
